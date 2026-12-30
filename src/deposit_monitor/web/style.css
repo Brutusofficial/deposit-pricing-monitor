@@ -178,6 +178,8 @@ form input[aria-invalid="true"] { border-color: var(--red-pen); outline-color: v
 
 footer { padding: 18px var(--gutter); border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink-2); }
 footer p { max-width: 62ch; }
+footer p + p { margin-top: 8px; }
+footer a { color: var(--blue-pen); }
 
 @media (max-width: 1120px) {
   header, .content { grid-template-columns: minmax(0, 1fr); }

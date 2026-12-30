@@ -49,6 +49,7 @@ Kurallar:
 3. Her cümlede listeden en az bir sayı olsun ve sayının neye ait olduğu aynı cümlede yazsın.
    "Gerçek maliyet" bilgisini "gerçek maliyet" diye adlandır.
 4. Oranları % ile, farkları "puan" ile ve yönüyle yaz: "1,25 puan arttı", "0,80 puan ucuz".
+   Son 4 haftadaki değişimi, maliyetten ayrı bir cümlede ve "yayımlanan faiz" diye yaz.
 5. Neden, tahmin, öneri veya "en yüksek" gibi sıralama yazma. Veride bunlar yok.
 6. Kısa ve sade cümleler kur. Her cümlede en fazla iki sayı olsun.
 7. "headline" şu kalıpta olsun, sayı ve yön listeden gelsin:

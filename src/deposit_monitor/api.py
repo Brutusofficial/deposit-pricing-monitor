@@ -47,6 +47,9 @@ def no_data(_: Request, error: LookupError) -> JSONResponse:
     return JSONResponse({"detail": str(error)}, status_code=503)
 
 
+# The functions below take a plain connection, so export.py can call them without a server.
+
+
 @app.get("/api/snapshot")
 def get_snapshot(db: Database) -> dict:
     """Everything the first screen needs: rates, maturity buckets and signals."""

@@ -1,8 +1,20 @@
 # deposit-pricing-monitor
 
-TCMB'nin herkese açık verileriyle çalışan, TL mevduat fiyatlaması için küçük bir karar destek paneli.
+[![tests](https://github.com/Brutusofficial/deposit-pricing-monitor/actions/workflows/tests.yml/badge.svg)](https://github.com/Brutusofficial/deposit-pricing-monitor/actions/workflows/tests.yml)
 
-> Yapım aşamasında. Şu an hazır olan: veri hattı, hesaplama, API, dashboard ve doğrulanan haftalık not.
+**[Canlı demo](https://brutusofficial.github.io/deposit-pricing-monitor/)** · [Karar günlüğü](DECISIONS.md)
+
+> **In English:** A decision support dashboard for Turkish lira deposit pricing, built on public
+> central bank data. It converts published compound deposit rates and overnight funding rates to the
+> same term, adds the cost of required reserves, and shows which source of funds is cheaper. A local
+> language model writes a weekly note, which is published only if a rule-based verifier can trace
+> every number in it back to the data.
+
+TL mevduat fiyatlaması için küçük bir karar destek paneli. Bankanın mevduat toplamasının mı yoksa
+TCMB'den borçlanmasının mı daha ucuza geldiğini, vade vade ve haftalık olarak gösterir. Haftanın
+notunu yerel bir yapay zeka modeli yazar, her sayısı doğrulanmadan yayımlanmaz.
+
+![Panel](images/dashboard.png)
 
 ## Neden basit çıkarma yetmiyor?
 
@@ -17,6 +29,32 @@ TCMB mevduat faizini yıllık bileşik yayımlıyor, fonlama maliyeti (AOFM) ise
 
 2019'dan bu yana 416 haftanın 172'sinde dönüştürülmemiş fark ters yönü gösteriyor. Fonlamanın
 gecelik değil haftalık yenilendiği varsayılırsa bu sayı 159.
+
+## Mimari
+
+```mermaid
+flowchart LR
+    EVDS[TCMB EVDS API] --> RAW[(Ham veri)]
+    PPK[Politika faizi CSV] --> CLEAN
+    RAW --> Q{Kalite kuralları} --> CLEAN[(Temiz veri)]
+    Q --> ISSUES[(Sorun kaydı)]
+    CLEAN --> CALC[Hesaplama]
+    CALC --> API[FastAPI] --> UI[Panel]
+    CALC --> FACTS[Bilgi listesi] --> LLM[Yerel model]
+    LLM --> V{Doğrulayıcı}
+    FACTS --> V
+    V -- geçti --> API
+    V -- "kaldı, nedeniyle birlikte" --> LLM
+```
+
+| Dosya | Görevi |
+|---|---|
+| `series.py`, `evds.py`, `verify.py` | Seri kataloğu, EVDS istemcisi, seri kodu doğrulaması |
+| `quality.py`, `store.py`, `pipeline.py`, `schema.sql` | Kalite kuralları, veritabanı, veri hattı |
+| `rates.py`, `rules.py`, `analytics.py`, `signals.py` | Faiz formülleri, mevzuat, haftalık görünüm, uyarılar |
+| `facts.py`, `llm.py`, `note.py`, `verifier.py` | Modele verilen bilgiler, model, not akışı, doğrulayıcı |
+| `evaluation.py` | Doğrulayıcının ve modelin ölçümü |
+| `api.py`, `web/`, `export.py` | API, panel, statik demo |
 
 ## Kurulum
 
@@ -38,6 +76,7 @@ python -m deposit_monitor report   # güncel durumu yazar, anahtar gerektirmez
 python -m deposit_monitor serve    # panel: http://127.0.0.1:8000  API belgesi: /docs
 python -m deposit_monitor note     # yerel model haftalık notu yazar, doğrulayıcı denetler
 python -m deposit_monitor evaluate # doğrulayıcıyı ölçer, --model eklenirse modeli de
+python -m deposit_monitor export   # statik demoyu docs/ klasörüne kurar
 pytest                             # testler, anahtar ve internet gerektirmez
 ```
 
@@ -72,10 +111,33 @@ doğrulayıcıdan geçerse yayımlanır. Doğrulayıcı model kullanmaz, sabit k
 Ret nedeni modele geri gönderilir, en fazla üç deneme yapılır. Yayımlanan not her açılışta yeniden
 doğrulanır. TCMB veriyi düzeltirse eski not kendiliğinden kalkar.
 
-**Ölçüm:** Son 104 haftanın gerçek verisiyle 300 doğru not üretildi, hiçbiri reddedilmedi. Aynı
-notlardan 15 hata türüyle 4.244 bozuk not üretildi, hepsi yakalandı. Hataları ve kuralları aynı kişi
-yazdığı için bu sonuç kuralların tasarlandığı gibi çalıştığını gösterir, modelin yapabileceği her
-hatanın yakalanacağını değil.
+### Ölçüm
+
+**Doğrulayıcı.** Son 104 haftanın gerçek verisiyle 300 doğru not üretildi, hiçbiri reddedilmedi. Aynı
+notlardan 16 hata türüyle 4.544 bozuk not üretildi, hepsi yakalandı.
+
+**Model.** Qwen 3.5 9B son 10 hafta için not yazdı. Kurallar ve talimat geliştirilirken sonuç şöyle
+değişti:
+
+| Çalıştırma | İlk denemede geçen | Yayımlanan |
+|---|---|---|
+| 1 | 6 / 10 | 9 / 10 |
+| 2 | 6 / 10 | 10 / 10 |
+| 3 (son) | 10 / 10 | 10 / 10 |
+
+Son çalıştırmadaki 60 cümlenin tamamı, proje kodunu kullanmayan ayrı bir hesapla karşılaştırıldı ve
+sayıların hepsi tuttu. Notların tamamı [data/evaluation.json](data/evaluation.json) dosyasında.
+
+Bu rakamlar nasıl okunmalı:
+
+- Bozuk notları ve kuralları aynı kişi yazdı. Sonuç, kuralların tasarlandığı gibi çalıştığını gösterir,
+  her hatanın yakalanacağını değil.
+- Kurallar ve talimat aynı 10 hafta üzerinde iyileştirildi. 10 / 10 yeni haftalar için bir garanti
+  değildir.
+- 2. çalıştırmada yayımlanan bazı notlarda, doğrulayıcının kaçırdığı yanlış bir cümle türü bulundu ve
+  kural eklendi ([27. karar](DECISIONS.md)). Bu yüzden not, insan kontrolünün yerine geçmez.
+- Üslup denetlenmez. Örneğin bir notta hesapladığımız maliyet için "açıklanmıştır" denmiş, oysa bu
+  rakamı kimse açıklamadı.
 
 ## API
 
@@ -104,3 +166,8 @@ sayfasındaki tablodan alınmıştır. Tarihler kararın açıklandığı değil
 
 Veriler TCMB Elektronik Veri Dağıtım Sistemi'nden (EVDS) alınır. TCMB yalnızca veri sağlayıcıdır,
 buradaki hesaplama ve yorumlardan sorumlu değildir. Proje yatırım tavsiyesi içermez.
+
+## Lisans
+
+Kod [MIT lisanslıdır](LICENSE). Veriler TCMB'nin EVDS kullanım şartlarına tabidir. Panelde kullanılan
+ECharts (Apache 2.0) ve Barlow yazı tipinin (OFL) lisansları `web/vendor` klasöründedir.

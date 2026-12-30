@@ -13,8 +13,15 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
 const state = { snapshot: null, selected: "deposit_3m", history: [], weeks: 156 };
 let chart = null;
 
+// The public demo has no server. `export` marks the page and stores the API answers as files.
+const demo = document.documentElement.dataset.demo === "true";
+
 async function get(path) {
-  const response = await fetch("api/" + path);
+  if (demo) {
+    if (path.startsWith("scenario?")) return demoScenario(new URLSearchParams(path.split("?")[1]));
+    path = path.replace("/", "_") + ".json";
+  }
+  const response = await fetch((demo ? "data/" : "api/") + path);
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : `HTTP ${response.status}`);
   return body;
@@ -256,6 +263,35 @@ function writeField(input, value) {
   input.value = input.dataset.digits ? decimals.format(value) : whole.format(value);
 }
 
+// Demo only: the same formulas as rates.py and analytics.scenario(). Every constant comes from
+// Python through a file, and tests/test_export.py compares the results with the Python version.
+let demoInputs = null;
+async function demoScenario(query) {
+  demoInputs ??= await get("scenario_inputs");
+  return computeScenario(demoInputs, ...["days", "rate", "amount", "funding_rate"].map((k) => Number(query.get(k))));
+}
+
+function computeScenario(inputs, days, rate, amount, aofm) {
+  const year = 365;
+  const bucket = inputs.buckets.find((b) => days <= b.max_days);
+  const locked = bucket.reserve_ratio / 100;
+  const reserveYield = aofm * inputs.reserve_yield_share;
+  const funding = (((1 + aofm / 100 / year) ** days - 1) * year / days) * 100;
+  const cost = (rate - locked * reserveYield) / (1 - locked);
+  const net = rate * (1 - bucket.withholding_tax / 100);
+  const netCompound = (1 + (net / 100) * days / year) ** (year / days);
+  return {
+    reserve_ratio: bucket.reserve_ratio,
+    usable_cost: cost,
+    margin: funding - cost,
+    margin_lira: ((funding - cost) / 100) * amount * (1 - locked) * days / year,
+    break_even: (1 - locked) * funding + locked * reserveYield,
+    market_rate: (((1 + bucket.published / 100) ** (days / year) - 1) * year / days) * 100,
+    customer_net: net,
+    customer_real: (netCompound / (1 + inputs.expected_inflation / 100) - 1) * 100,
+  };
+}
+
 let scenarioRequest = 0;
 async function drawScenario() {
   const [days, rate, funding, amount] = ["days", "rate", "funding", "amount"].map((id) => readField($(id)));
@@ -355,7 +391,8 @@ async function start() {
   $("week").textContent = `${longDate(week.day)} haftası`;
   $("rules").textContent = `Zorunlu karşılık ve stopaj oranları ${longDate(checked)} tarihinde kontrol edildi.`;
   const age = Math.floor((Date.now() - new Date(week.day)) / 86400000);
-  if (age > 21) showNotice(`Veri ${age} gün önceye ait. Güncellemek için: python -m deposit_monitor update`);
+  if (demo) $("demo").hidden = false;
+  else if (age > 21) showNotice(`Veri ${age} gün önceye ait. Güncellemek için: python -m deposit_monitor update`);
 
   $("content").hidden = false;
   writeField($("funding"), week.funding_cost);

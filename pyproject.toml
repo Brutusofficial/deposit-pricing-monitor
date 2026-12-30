@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "Decision support for Turkish lira deposit pricing, built on public central bank data"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "fastapi>=0.170,<1",
     "httpx2>=2.18,<3",

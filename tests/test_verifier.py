@@ -86,6 +86,13 @@ def test_correct_sentences_pass(sentence):
         ("Mevduat maliyeti cazip, politika faizi %36,00.", "judgement"),
         ("QNB için 3 aya kadar mevduat, TCMB fonlamasına göre 1,36 puan ucuz.", "unknown_name"),
         ("Politika faizi %36,00 olup 存款 artıyor.", "foreign_script"),
+        # Qwen 3.5 9B wrote this kind of sentence and it was published in our evaluation: the
+        # published compound rate moved by 2,92 points, the converted cost by another amount.
+        (
+            "3 aya kadar mevduatın gerçek maliyeti %38,29 oldu ve bu oran son 4 haftada 2,92 puan"
+            " arttı.",
+            "wrong_subject",
+        ),
         # Written by Qwen 3.5 9B on 30 December 2026, with our test figures. The range was wrong.
         ("Mevduat faizleri TCMB fonlamasına göre 1,36 ile 3,00 puan arasında ucuz.", "wrong_unit"),
     ],

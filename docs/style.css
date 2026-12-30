@@ -1,0 +1,199 @@
+/* A rate sheet from a treasury desk: deposits in blue pen, central bank funding in red pen,
+   and a highlighter on the maturity being worked on. Yellow means "selected", nothing else. */
+
+@font-face {
+  font-family: "Barlow";
+  src: url("vendor/barlow-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("vendor/barlow-400-latin-ext.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("vendor/barlow-600-latin.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("vendor/barlow-600-latin-ext.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
+}
+
+:root {
+  color-scheme: light;
+  --blue-pen: #1f43b8;
+  --red-pen: #d2352b;
+  --highlighter: #ffed4a;
+  --ink: #1b1d24;
+  --ink-2: #555a68;
+  --rule: #cfd3de;
+  --desk: #eef0f7;
+  --gutter: clamp(16px, 3vw, 44px);
+  --aside: 392px;
+}
+
+* { box-sizing: border-box; }
+b { font-weight: 600; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #fff;
+  font: 400 17px/1.45 "Barlow", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--blue-pen);
+  caret-color: var(--blue-pen);
+}
+h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+section { min-width: 0; }
+ul { list-style: none; }
+h1 { font-size: 24px; font-weight: 600; line-height: 1.2; }
+h2 { font-size: 20px; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+p { text-wrap: pretty; }
+.note { font-size: 14px; color: var(--ink-2); max-width: 62ch; }
+::selection { background: var(--highlighter); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--blue-pen); outline-offset: 2px; }
+mark { background: var(--highlighter); color: inherit; padding: 0 0.25em; }
+
+@media (min-width: 701px) {
+  .rates th:first-child { min-width: 150px; }
+  .rates th:nth-child(n + 2):not(.plot) { min-width: 104px; }
+}
+
+/* Header */
+header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--aside);
+  column-gap: var(--gutter);
+  padding: 24px 0 24px var(--gutter);
+  background: var(--blue-pen);
+  color: #fff;
+}
+.title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; }
+#week { color: #d5ddfa; }
+.intro { grid-column: 1; margin-top: 10px; max-width: 60ch; color: #e6ebfc; }
+#market {
+  grid-area: 1 / 2 / span 2;
+  display: grid; grid-template-columns: 1fr auto; align-content: center;
+  padding: 0 var(--gutter) 0 24px;
+}
+#market div { display: contents; }
+#market dt { color: #d5ddfa; }
+#market dd { font-weight: 600; text-align: right; }
+#notice { padding: 14px var(--gutter); background: var(--ink); color: #fff; }
+
+/* Work area: the sheet on the left, the calculator on the desk to its right. */
+.content { display: grid; grid-template-columns: minmax(0, 1fr) var(--aside); }
+.content[hidden] { display: none; }
+main { padding: 28px var(--gutter) 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; align-content: start; }
+aside { padding: 28px var(--gutter) 40px 24px; background: var(--desk); display: grid; gap: 36px; align-content: start; }
+
+#conclusion { font-size: 30px; line-height: 1.2; }
+
+table { border-collapse: collapse; width: 100%; }
+th { font-weight: 400; font-size: 14px; line-height: 1.3; color: var(--ink-2); text-align: right; vertical-align: bottom; }
+th:first-child, td:first-child { text-align: left; }
+td { text-align: right; }
+
+.rates { margin-top: 20px; }
+.rates th { padding: 0 10px 8px; border-bottom: 2px solid var(--ink); }
+.rates td { height: 50px; padding: 0 10px; border-bottom: 1px solid var(--rule); font-size: 18px; white-space: nowrap; }
+.rates th { width: 1%; }
+.rates th.plot { width: 100%; }
+.rates tbody tr { cursor: pointer; }
+.rates tbody tr:hover { background: #fffbd1; }
+.rates tbody tr.selected { background: var(--highlighter); }
+.rates label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 16px; }
+.rates input { width: 17px; height: 17px; margin: 0; }
+.rates .real { font-weight: 600; }
+.rates .gap { font-size: 16px; }
+.rates .gap b { font-size: 18px; }
+
+/* Marks on a shared scale, one row per maturity. */
+.rates .plot { padding: 0 30px; }
+.track, .axis { position: relative; display: block; }
+.track { height: 100%; }
+.axis { height: 20px; }
+.track > *, .axis > * { position: absolute; }
+.axis > * { transform: translateX(-50%); white-space: nowrap; }
+.track .move { top: 50%; height: 2px; margin-top: -1px; background: var(--blue-pen); opacity: 0.4; }
+.track .key { top: 50%; transform: translate(-50%, -50%); }
+.key { display: inline-block; }
+.key.ring { width: 12px; height: 12px; border: 2px solid var(--blue-pen); border-radius: 50%; background: #fff; }
+.key.dot { width: 13px; height: 13px; border-radius: 50%; background: var(--blue-pen); }
+.key.tick { width: 4px; height: 24px; background: var(--red-pen); }
+th .key { vertical-align: -1px; margin-left: 3px; }
+th .key.tick { height: 15px; vertical-align: -3px; }
+
+#table-note { margin-top: 12px; }
+details { margin-top: 8px; font-size: 14px; }
+summary { cursor: pointer; width: fit-content; color: var(--blue-pen); text-decoration: underline; text-underline-offset: 3px; }
+.scroll { overflow-x: auto; }
+.more { margin-top: 10px; max-width: 760px; }
+.more th, .more td { padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.more th:first-child, .more td:first-child { padding-left: 0; }
+
+/* Weekly note */
+#note-body { margin-top: 8px; max-width: 62ch; }
+#note-body p + p { margin-top: 6px; }
+#note-body .lead { font-weight: 600; }
+#note-status { margin-top: 10px; }
+#note .more td { text-align: left; white-space: normal; }
+#note .more th { text-align: left; }
+
+/* History */
+.section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 24px; }
+.ranges { display: flex; gap: 18px; }
+.ranges button { font: inherit; padding: 4px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-2); cursor: pointer; }
+.ranges button:hover { color: var(--ink); }
+.ranges button[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); }
+.chart { height: 400px; margin: 12px 0 8px; overflow: hidden; }
+
+/* Calculator */
+form { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px 12px; margin-top: 16px; }
+form input {
+  width: 132px; padding: 6px 9px; font: inherit; font-weight: 600; text-align: right;
+  color: var(--ink); background: #fff; border: 1px solid #8a90a3; border-radius: 2px;
+}
+form input[aria-invalid="true"] { border-color: var(--red-pen); outline-color: var(--red-pen); }
+#verdict { margin: 20px 0 10px; font-size: 20px; font-weight: 600; line-height: 1.3; }
+#result { display: grid; grid-template-columns: 1fr auto; margin-bottom: 12px; border-top: 2px solid var(--ink); }
+#result div { display: contents; }
+#result dt, #result dd { padding: 6px 0; border-bottom: 1px solid var(--rule); }
+#result dd { text-align: right; font-weight: 600; padding-left: 12px; }
+
+#signals { margin-top: 10px; display: grid; gap: 10px; }
+
+footer { padding: 18px var(--gutter); border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink-2); }
+footer p { max-width: 62ch; }
+footer p + p { margin-top: 8px; }
+footer a { color: var(--blue-pen); }
+
+@media (max-width: 1120px) {
+  header, .content { grid-template-columns: minmax(0, 1fr); }
+  header { padding-right: var(--gutter); }
+  #market { grid-area: auto; padding: 18px 0 0; max-width: 420px; }
+  aside { padding-left: var(--gutter); }
+}
+@media (max-width: 700px) {
+  .plot, .rates .unit { display: none; }
+  #conclusion { font-size: 24px; }
+  main { padding-top: 22px; }
+  .rates th, .rates td { padding-left: 4px; padding-right: 4px; }
+  .rates th { font-size: 13px; }
+  .rates td, .rates .gap b { font-size: 16px; }
+  .rates label { gap: 6px; font-size: 15px; white-space: normal; line-height: 1.2; }
+  .rates .gap { font-size: 14px; white-space: normal; }
+}

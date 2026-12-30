@@ -166,8 +166,12 @@ def _subject_fits(fact: Fact, text: str, start: int) -> bool:
         return {"policy", "funding"} <= named
     if _subject_before(text, start, DEPOSITS) != fact.subject:
         return False
-    if fact.kind is Kind.CHANGE:  # the change is over four weeks, not "this week"
-        return bool(re.search(r"\b(?:4|dört) hafta", text))
+    if fact.kind is Kind.CHANGE:
+        # Our change is that of the published compound rate. In a sentence about the converted
+        # cost it would be read as the change of that cost, which is a different number.
+        if re.search(r"maliyet|basit faiz", text):
+            return False
+        return bool(re.search(r"\b(?:4|dört) hafta", text))  # not "this week"
     # Our gap is measured against central bank funding and nothing else.
     return _subject_before(text, start, OTHERS) == "funding"
 

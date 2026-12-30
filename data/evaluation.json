@@ -44,6 +44,10 @@
         "made": 300,
         "caught": 300
       },
+      "Maliyetin değişimi sanma": {
+        "made": 300,
+        "caught": 300
+      },
       "Olumsuza çevirme": {
         "made": 300,
         "caught": 300
@@ -69,48 +73,22 @@
   "model": {
     "model": "qwen3.5:9b",
     "weeks": 10,
-    "passed_first_time": 6,
+    "passed_first_time": 10,
     "published": 10,
     "results": [
       {
         "week": "2026-10-16",
         "published": true,
-        "seconds": 22,
+        "seconds": 6,
         "attempts": [
           {
             "note": [
               "3 aya kadar mevduat, TCMB fonlamasına göre 1,09 puan ucuz.",
-              "Politika faizi %37,00 seviyesinde ve TCMB fonlama faizi de aynı oranda %37,00 olarak sabit kaldı.",
-              "1 aya kadar mevduatın basit faiz karşılığı %36,11 olarak belirlendi.",
-              "3 aya kadar mevduatın basit faiz karşılığı %36,49 seviyesinde gerçekleşti.",
-              "6 aya kadar mevduatın basit faiz karşılığı %37,09 olarak hesaplandı.",
-              "1 yıla kadar mevduatın basit faiz karşılığı %37,72 oldu ve bu vadede son 4 haftada 1,29 puan arttı."
-            ],
-            "problems": [
-              "judgement: sabit"
-            ]
-          },
-          {
-            "note": [
-              "3 aya kadar mevduat, TCMB fonlamasına göre 1,09 puan ucuz.",
-              "Politika faizi %37,00 seviyesinde ve TCMB fonlama faizi de aynı oranda %37,00 olarak belirlendi.",
-              "1 aya kadar mevduatın basit faiz karşılığı %36,11 oldu ve aynı vadede TCMB fonlamasına göre 1,44 puan ucuz kaldı.",
-              "3 aya kadar mevduatın basit faiz karşılığı %36,49 seviyesinde gerçekleşti ve aynı vadede TCMB fonlamasına göre 1,09 puan ucuz oldu.",
-              "6 aya kadar mevduatın basit faiz karşılığı %37,09 olarak yayımlandı.",
-              "1 yıla kadar mevduatın basit faiz karşılığı %37,72 oldu ve bu vadede son 4 haftada 1,29 puan arttı."
-            ],
-            "problems": [
-              "repetition: 1,09"
-            ]
-          },
-          {
-            "note": [
-              "3 aya kadar mevduat, TCMB fonlamasına göre 1,09 puan ucuz.",
-              "Politika faizi %37,00 seviyesinde ve TCMB fonlama faizi de aynı oranda %37,00 olarak belirlendi.",
-              "1 aya kadar mevduatın basit faiz karşılığı %36,11 oldu ve aynı vadede TCMB fonlamasına göre 1,44 puan ucuz kaldı.",
-              "3 aya kadar mevduatın basit faiz karşılığı %36,49 seviyesinde gerçekleşti.",
-              "6 aya kadar mevduatın basit faiz karşılığı %37,09 olarak yayımlandı.",
-              "1 yıla kadar mevduatın basit faiz karşılığı %37,72 oldu ve bu vadede son 4 haftada 1,29 puan arttı."
+              "Politika faizi %37,00 seviyesinde ve TCMB fonlama faizi de %37,00 olarak aynı değerde.",
+              "Yıllık enflasyon %29,73 iken 12 ay sonrası enflasyon beklentisi %23,70 olarak gerçekleşti.",
+              "1 aya kadar mevduatın basit faiz karşılığı %36,11 seviyesinde yer alıyor.",
+              "3 aya kadar vadede yayımlanan faiz son 4 haftada 0,80 puan azaldı.",
+              "1 yıla kadar vadede yayımlanan faiz son 4 haftada 1,29 puan arttı."
             ],
             "problems": []
           }
@@ -119,16 +97,16 @@
       {
         "week": "2026-10-23",
         "published": true,
-        "seconds": 7,
+        "seconds": 6,
         "attempts": [
           {
             "note": [
               "3 aya kadar mevduat, TCMB fonlamasına göre 0,84 puan ucuz.",
-              "Politika faizi %36,00 seviyesinde gerçekleşti.",
-              "TCMB fonlama faizi %36,81 olarak politika faizinden 0,81 puan üzerinde yer aldı.",
+              "Politika faiz %36,00 seviyesinde gerçekleşti.",
+              "TCMB fonlama faizi %36,81 olarak politika faizinin 0,81 puan üzerinde yer aldı.",
               "1 aya kadar mevduatın basit faiz karşılığı %35,74 oldu ve aynı vadede TCMB fonlamasına göre 1,61 puan ucuz kaldı.",
-              "3 aya kadar mevduatın basit faiz karşılığı %36,55 seviyesine ulaştı.",
-              "1 yıla kadar mevduatın basit faiz karşılığı %37,40 olarak gerçekleşti ve son 4 haftada 1,03 puan arttı."
+              "3 aya kadar vadede yayımlanan faiz son 4 haftada 0,47 puan azaldı.",
+              "1 yıla kadar vadede yayımlanan faiz son 4 haftada 1,03 puan arttı."
             ],
             "problems": []
           }
@@ -137,30 +115,16 @@
       {
         "week": "2026-10-30",
         "published": true,
-        "seconds": 9,
+        "seconds": 5,
         "attempts": [
           {
             "note": [
               "3 aya kadar mevduat, TCMB fonlamasına göre 0,78 puan ucuz.",
-              "Politika faizi %36,00 seviyesinde sabit kaldı.",
-              "TCMB fonlama faizi de %36,00 olarak değişmedi.",
-              "1 aya kadar mevduatın basit faiz karşılığı %35,61 oldu.",
-              "3 aya kadar mevduatın basit faiz karşılığı %35,78 seviyesinde yer alıyor.",
-              "6 aya kadar vadede yayımlanan faiz son 4 haftada 2,64 puan azaldı."
-            ],
-            "problems": [
-              "judgement: sabit",
-              "negation: değişmedi"
-            ]
-          },
-          {
-            "note": [
-              "3 aya kadar mevduat, TCMB fonlamasına göre 0,78 puan ucuz.",
-              "Politika faizi %36,00 seviyesinde yer alıyor.",
-              "TCMB fonlama faizi de %36,00 olarak bildiriliyor.",
-              "1 aya kadar mevduatın basit faiz karşılığı %35,61 oldu.",
-              "3 aya kadar mevduatın basit faiz karşılığı %35,78 seviyesinde yer alıyor.",
-              "6 aya kadar vadede yayımlanan faiz son 4 haftada 2,64 puan azaldı."
+              "Politika faizi %36,00 seviyesinde ve TCMB fonlama faizi de %36,00 olarak aynı değerde.",
+              "1 aya kadar mevduatın basit faiz karşılığı %35,61'dir.",
+              "3 aya kadar mevduatın basit faiz karşılığı %35,78'dir.",
+              "6 aya kadar vadede yayımlanan faiz, son 4 haftada 2,64 puan azaldı.",
+              "1 yıla kadar vadede yayımlanan faiz, son 4 haftada 0,96 puan azaldı."
             ],
             "problems": []
           }
@@ -169,29 +133,16 @@
       {
         "week": "2026-11-06",
         "published": true,
-        "seconds": 10,
+        "seconds": 5,
         "attempts": [
           {
             "note": [
               "3 aya kadar mevduat, TCMB fonlamasına göre 0,60 puan ucuz.",
-              "Politika faizi %36,00 seviyesinde sabit kaldı.",
-              "1 aya kadar mevduatın basit faiz karşılığı %35,48 olarak gerçekleşti.",
-              "3 aya kadar mevduatın basit faiz karşılığı %35,95 oldu.",
-              "6 aya kadar mevduatın basit faiz karşılığı %36,40 seviyesinde yer aldı.",
-              "1 yıla kadar mevduatın basit faiz karşılığı %36,89 olarak belirlendi."
-            ],
-            "problems": [
-              "judgement: sabit"
-            ]
-          },
-          {
-            "note": [
-              "3 aya kadar mevduat, TCMB fonlamasına göre 0,60 puan ucuz.",
-              "Politika faizi %36,00 seviyesinde yer aldı.",
-              "TCMB fonlama faizi %36,00 olarak gerçekleşti.",
-              "1 aya kadar mevduatın basit faiz karşılığı %35,48 oldu.",
-              "3 aya kadar mevduatın basit faiz karşılığı %35,95 seviyesinde yer aldı.",
-              "1 yıla kadar mevduatın basit faiz karşılığı %36,89 olarak belirlendi."
+              "Politika faizi %36,00 seviyesinde ve TCMB fonlama faizi de %36,00 olarak aynı değerdedir.",
+              "1 aya kadar mevduatın basit faiz karşılığı %35,48'dir.",
+              "3 aya kadar mevduatın basit faiz karşılığı %35,95'tir.",
+              "6 aya kadar mevduatın basit faiz karşılığı %36,40'dır.",
+              "1 yıla kadar mevduatın basit faiz karşılığı %36,89'dur."
             ],
             "problems": []
           }
@@ -200,16 +151,16 @@
       {
         "week": "2026-11-13",
         "published": true,
-        "seconds": 6,
+        "seconds": 5,
         "attempts": [
           {
             "note": [
               "3 aya kadar mevduat, TCMB fonlamasına göre 0,97 puan ucuz.",
-              "Politika faizi %36,00 seviyesinde ve TCMB fonlama faizi de aynı oranda %36,00 olarak belirlendi.",
-              "1 aya kadar mevduatın basit faiz karşılığı %35,28 olarak hesaplandı.",
-              "3 aya kadar mevduatın basit faiz karşılığı %35,59 seviyesinde gerçekleşti.",
-              "6 aya kadar mevduatın basit faiz karşılığı %35,28 olarak duyuruldu.",
-              "1 yıla kadar mevduatın basit faiz karşılığı %36,27 oldu."
+              "Politika faizi %36,00 seviyesinde ve TCMB fonlama faizi de %36,00 olarak aynı değerde.",
+              "1 aya kadar mevduatın basit faiz karşılığı %35,28'dir.",
+              "3 aya kadar mevduatın basit faiz karşılığı %35,59'dur.",
+              "6 aya kadar mevduatın basit faiz karşılığı %35,28'dir.",
+              "1 yıla kadar mevduatın basit faiz karşılığı %36,27'dir."
             ],
             "problems": []
           }
@@ -218,30 +169,16 @@
       {
         "week": "2026-11-20",
         "published": true,
-        "seconds": 9,
+        "seconds": 6,
         "attempts": [
           {
             "note": [
               "3 aya kadar mevduat, TCMB fonlamasına göre 0,91 puan ucuz.",
-              "Politika faizi %36,00 seviyesinde sabit kaldı.",
-              "TCMB fonlama faizi de %36,00 olarak değişmedi.",
-              "Yıllık enflasyon oranı %29,77 olarak gerçekleşti.",
-              "1 aya kadar mevduatın basit faiz karşılığı %35,18 oldu.",
-              "3 aya kadar mevduatın basit faiz karşılığı %35,65 seviyesinde yer alıyor."
-            ],
-            "problems": [
-              "judgement: sabit",
-              "negation: değişmedi"
-            ]
-          },
-          {
-            "note": [
-              "3 aya kadar mevduat, TCMB fonlamasına göre 0,91 puan ucuz.",
-              "Politika faizi %36,00 seviyesinde yer alıyor.",
-              "TCMB fonlama faizi de %36,00 olarak gerçekleşti.",
-              "Yıllık enflasyon oranı %29,77 olarak hesaplandı.",
-              "1 aya kadar mevduatın basit faiz karşılığı %35,18 oldu.",
-              "3 aya kadar mevduatın basit faiz karşılığı %35,65 seviyesinde yer alıyor."
+              "Politika faizi %36,00 seviyesinde ve TCMB fonlama faizi de %36,00 olarak aynı değerdedir.",
+              "Yıllık enflasyon %29,77 iken 12 ay sonrası enflasyon beklentisi %23,89'dur.",
+              "1 aya kadar mevduatın basit faiz karşılığı %35,18 olarak belirlenmiştir.",
+              "3 aya kadar mevduatın basit faiz karşılığı %35,65 seviyesindedir.",
+              "6 aya kadar mevduatın basit faiz karşılığı %35,99 olarak açıklanmıştır."
             ],
             "problems": []
           }
@@ -250,15 +187,15 @@
       {
         "week": "2026-11-27",
         "published": true,
-        "seconds": 6,
+        "seconds": 5,
         "attempts": [
           {
             "note": [
               "3 aya kadar mevduat, TCMB fonlamasına göre 0,31 puan ucuz.",
               "Politika faizi %36,00 seviyesinde seyrediyor.",
-              "TCMB fonlama faizi %36,45 olarak politika faizinden 0,45 puan üzerinde yer alıyor.",
-              "1 aya kadar mevduatın gerçek maliyeti %36,39 olarak belirlenmiş durumda.",
-              "3 aya kadar mevduatın gerçek maliyeti %36,70 seviyesinde gerçekleşti.",
+              "TCMB fonlama faizi %36,45 olarak belirlenmiş durumda.",
+              "1 aya kadar mevduatın gerçek maliyeti %36,39 olarak hesaplanıyor.",
+              "3 aya kadar mevduatın gerçek maliyeti %36,70 seviyesinde bulunuyor.",
               "6 aya kadar vadede yayımlanan faiz son 4 haftada 0,91 puan arttı."
             ],
             "problems": []
@@ -273,11 +210,11 @@
           {
             "note": [
               "3 aya kadar mevduat, TCMB fonlamasına göre 2,31 puan ucuz.",
-              "Politika faizi %36,00 seviyesinde kaldı.",
-              "TCMB fonlama faizi %38,90 olarak belirlendi.",
-              "1 aya kadar mevduatın gerçek maliyeti %36,70 oldu.",
+              "Politika faizi %36,00 seviyesinde seyrediyor.",
+              "TCMB fonlama faizi %38,90 olarak belirlenmiş durumda.",
+              "1 aya kadar mevduatın gerçek maliyeti %36,70 olarak hesaplanıyor.",
               "3 aya kadar mevduatın gerçek maliyeti %37,24 seviyesinde.",
-              "Yıllık enflasyon oranı %29,77 olarak gerçekleşti."
+              "1 yıla kadar mevduatın gerçek maliyeti %38,64 olarak gerçekleşti."
             ],
             "problems": []
           }
@@ -286,16 +223,16 @@
       {
         "week": "2026-12-11",
         "published": true,
-        "seconds": 5,
+        "seconds": 4,
         "attempts": [
           {
             "note": [
               "3 aya kadar mevduat, TCMB fonlamasına göre 2,16 puan ucuz.",
-              "Politika faizi %36,00 seviyesinde seyrediyor.",
-              "TCMB fonlama faizi %39,00 olarak politika faizinin 3,00 puan üzerinde yer alıyor.",
-              "1 aya kadar mevduatın gerçek maliyeti %36,93 olarak belirlenmiş durumda.",
-              "3 aya kadar mevduatın gerçek maliyeti %37,49 seviyesinde gerçekleşti.",
-              "6 aya kadar mevduatın gerçek maliyeti %37,62 olarak hesaplandı."
+              "Politika faizi %36,00 seviyesinde gerçekleşti.",
+              "TCMB fonlama faizi %39,00 olarak belirlendi.",
+              "1 aya kadar mevduatın gerçek maliyeti %36,93 oldu.",
+              "3 aya kadar mevduatın gerçek maliyeti %37,49 seviyesinde yer aldı.",
+              "6 aya kadar vadede yayımlanan faiz son 4 haftada 2,70 puan arttı."
             ],
             "problems": []
           }
@@ -304,7 +241,7 @@
       {
         "week": "2026-12-18",
         "published": true,
-        "seconds": 4,
+        "seconds": 5,
         "attempts": [
           {
             "note": [
@@ -312,8 +249,8 @@
               "Politika faizi %36,00 seviyesinde gerçekleşti.",
               "TCMB fonlama faizi %39,00 olarak belirlendi.",
               "1 aya kadar mevduatın gerçek maliyeti %37,05 oldu.",
-              "3 aya kadar mevduatın gerçek maliyeti %38,29 seviyesinde yer aldı.",
-              "6 aya kadar mevduatın gerçek maliyeti %39,24 olarak hesaplandı."
+              "3 aya kadar vadede yayımlanan faiz, son 4 haftada 2,92 puan arttı.",
+              "6 aya kadar mevduatın gerçek maliyeti %39,24 seviyesinde yer aldı."
             ],
             "problems": []
           }

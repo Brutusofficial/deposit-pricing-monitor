@@ -5,6 +5,7 @@ python -m deposit_monitor update    download new data and rebuild the clean tabl
 python -m deposit_monitor report    print the current situation (no key or internet needed)
 python -m deposit_monitor serve     open the dashboard on http://127.0.0.1:8000
 python -m deposit_monitor note      let the language model write the weekly note, then verify it
+python -m deposit_monitor export    build the static demo for GitHub Pages in docs/
 python -m deposit_monitor evaluate  measure the verifier; add --model to measure the model too
 """
 
@@ -22,6 +23,7 @@ from deposit_monitor import evaluation, store
 from deposit_monitor.analytics import naive_sign_errors, snapshot, weeks
 from deposit_monitor.config import Settings
 from deposit_monitor.evds import EvdsClient, EvdsError
+from deposit_monitor.export import export
 from deposit_monitor.llm import ModelError, from_settings
 from deposit_monitor.note import write_note
 from deposit_monitor.pipeline import update
@@ -168,6 +170,7 @@ def main() -> int:
     commands.add_parser("report", help="print the current situation")
     server = commands.add_parser("serve", help="run the API and the dashboard")
     server.add_argument("--port", type=int, default=8000)
+    commands.add_parser("export", help="build the static demo in docs/")
     commands.add_parser("note", help="write and verify the weekly note")
     evaluate = commands.add_parser("evaluate", help="measure the verifier and the model")
     evaluate.add_argument("--model", action="store_true", help="also run the language model")
@@ -176,6 +179,11 @@ def main() -> int:
     try:
         if args.command == "report":
             return run_report()
+        if args.command == "export":
+            with closing(store.connect()) as db:
+                week = export(db, Path("docs"))
+            print(f"docs/ klasörü hazır, veri haftası {week}.")
+            return 0
         if args.command == "note":
             return run_note()
         if args.command == "evaluate":

@@ -151,6 +151,10 @@ def wrong_benchmark(lines, f, week, rng):
     )
 
 
+def change_of_cost(lines, f, week, rng):
+    return _swap(lines, "vadede faiz", "mevduatın maliyeti")
+
+
 def negated(lines, f, week, rng):
     wording = f["deposit_3m_gap"].wording
     return _swap(lines, wording, f"{wording} değil")
@@ -171,6 +175,7 @@ BREAKS: dict[str, Break] = {
     "Yanlış hafta": wrong_date,
     "Yanlış dönem": wrong_period,
     "Yanlış kıyas": wrong_benchmark,
+    "Maliyetin değişimi sanma": change_of_cost,
     "Olumsuza çevirme": negated,
     "Uydurma sayı": invented_number,
     "Yazıyla sayı": spelled_number,

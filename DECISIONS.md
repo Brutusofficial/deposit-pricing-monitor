@@ -182,3 +182,19 @@ veriyle karşılaştırıldı:
 
 300 doğru not üzerindeki ölçüm bu hatayı göstermemişti, çünkü ürettiğimiz notlar yalnızca 3 aya kadar
 vadeden söz ediyordu. Gerçek model çıktısı, üretilen testin görmediği yeri gösterdi.
+
+## 27. Yayımlanmış bir notta yanlış cümle bulundu
+
+İkinci ölçümün notları okunurken şu tür cümlenin geçtiği görüldü: "basit faiz karşılığı %35,28 oldu ve
+bu oran son 4 haftada 1,15 puan azaldı". 1,15 puan, TCMB'nin yayımladığı bileşik faizin değişimiydi.
+Basit faiz 0,83 puan azalmıştı. Cümle projenin tam da önlemek istediği karışıklığı yapıyordu ve ilk
+okumada insan gözünden de kaçtı.
+
+Değişim bilgisi artık maliyetten söz eden bir cümlede geçemiyor. Bu hata türü ölçüme eklendi (16. tür).
+
+## 28. Demo hesap makinesi: aynı formül ikinci kez yazıldı, ama başıboş değil
+
+GitHub Pages yalnızca dosya sunar, arkada Python yok. 15. karara bilinçli bir istisna yapıldı ve
+senaryo formülü demo için JavaScript'te de yazıldı. İki önlem var: bütün katsayılar Python'dan
+dosyayla geliyor, elle yazılmış ikinci bir kopya yok. Bir test 128 durumda iki dilin sonucunu
+karşılaştırıyor. Yerel panel hâlâ yalnızca API'yi kullanıyor.
