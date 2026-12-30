@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mevduat fiyatlama paneli</title>
+  <meta name="description" content="TCMB verileriyle TL mevduatın gerçek maliyeti ve fonlama karşılaştırması">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Mevduat fiyatlama paneli</h1>
+    <p id="week"></p>
+  </header>
+
+  <p id="notice" class="notice" role="alert" hidden></p>
+
+  <main id="main" hidden>
+    <section class="lead" aria-live="polite">
+      <p id="headline"></p>
+      <p id="headline-note"></p>
+    </section>
+
+    <dl id="market" class="market"></dl>
+
+    <section class="panel ladder-panel" aria-labelledby="ladder-title">
+      <h2 id="ladder-title">Mevduat gerçekte ne kadara geliyor?</h2>
+      <p class="hint">Bir vade seçin, grafik ve senaryo ona göre değişsin. Tüm değerler yıllık %.</p>
+      <ul class="legend">
+        <li><span class="mark ring"></span>TCMB’nin yayımladığı bileşik faiz</li>
+        <li><span class="mark dot"></span>Gerçek maliyet, zorunlu karşılık dahil</li>
+        <li><span class="mark tick"></span>Aynı vadede TCMB fonlaması</li>
+      </ul>
+      <div id="ladder" class="ladder" role="radiogroup" aria-labelledby="ladder-title"></div>
+      <details>
+        <summary>Tablo olarak göster</summary>
+        <div class="scroll"><table id="table"></table></div>
+      </details>
+    </section>
+
+    <section class="panel signals-panel" aria-labelledby="signals-title">
+      <h2 id="signals-title">Bu hafta dikkat</h2>
+      <ul id="signals" class="signals"></ul>
+      <p id="naive" class="hint"></p>
+    </section>
+
+    <section class="panel history-panel" aria-labelledby="history-title">
+      <div class="panel-head">
+        <h2 id="history-title"></h2>
+        <div class="ranges" role="group" aria-label="Dönem">
+          <button type="button" data-weeks="52" aria-pressed="false">1 yıl</button>
+          <button type="button" data-weeks="156" aria-pressed="true">3 yıl</button>
+          <button type="button" data-weeks="0" aria-pressed="false">2019’dan beri</button>
+        </div>
+      </div>
+      <p class="hint">Üçü de aynı vadeye çevrilmiş basit faiz. Zorunlu karşılık etkisi dahil değil.</p>
+      <div id="chart" class="chart" role="img"></div>
+    </section>
+
+    <section class="panel scenario-panel" aria-labelledby="scenario-title">
+      <h2 id="scenario-title">Bu faizi verirsek ne olur?</h2>
+      <form id="scenario">
+        <label for="days">Vade <output id="days-out"></output></label>
+        <input id="days" type="range" min="7" max="365" step="1">
+        <label for="rate">Müşteriye önerilen basit faiz <output id="rate-out"></output></label>
+        <input id="rate" type="range" min="20" max="60" step="0.25">
+        <label for="funding">TCMB fonlama maliyeti <output id="funding-out"></output></label>
+        <input id="funding" type="range" min="20" max="60" step="0.25">
+        <label for="amount">Tutar (TL)</label>
+        <input id="amount" type="text" value="1.000.000" inputmode="numeric" autocomplete="off">
+      </form>
+      <p id="verdict" class="verdict" aria-live="polite"></p>
+      <dl id="result" class="result"></dl>
+      <p class="hint">Sonucu gösterir, fiyat önermez. TMSF primi ve işletme gideri dahil değildir.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Veri kaynağı: TCMB EVDS. TCMB yalnızca veri sağlayıcıdır, hesaplama ve yorumlardan sorumlu değildir.
+    Yatırım tavsiyesi değildir. <span id="rules"></span></p>
+  </footer>
+
+  <script src="vendor/echarts.common.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

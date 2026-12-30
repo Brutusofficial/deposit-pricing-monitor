@@ -11,6 +11,9 @@ TREND_POINTS = 1.0  # a move of one point in four weeks
 STREAK_WEEKS = 4
 POLICY_GAP_POINTS = 1.0
 
+# Most important first: what changes the comparison itself comes before what moved.
+ORDER = ("policy_gap", "sign_change", "inverted_curve", "trend")
+
 
 @dataclass(frozen=True)
 class Signal:
@@ -45,26 +48,19 @@ def current_signals(db: sqlite3.Connection) -> list[Signal]:
     for bucket in BUCKETS:
         values = [week[bucket.series_id] for week in history]
         change = values[-1] - values[-1 - TREND_WEEKS]
-        if abs(change) >= TREND_POINTS:
-            found.append(
-                Signal(
-                    "trend",
-                    bucket.series_id,
-                    f"{bucket.label} vadede faiz {TREND_WEEKS} haftada {tr(abs(change))} puan "
-                    f"{'arttı' if change > 0 else 'azaldı'}: "
-                    f"%{tr(before[bucket.series_id])} → %{tr(values[-1])}.",
-                )
-            )
         run = _streak(values)
-        if abs(run) >= STREAK_WEEKS:
-            found.append(
-                Signal(
-                    "streak",
-                    bucket.series_id,
-                    f"{bucket.label} vadede faiz üst üste {abs(run)} haftadır "
-                    f"{'artıyor' if run > 0 else 'azalıyor'}.",
-                )
+        parts = []
+        if abs(change) >= TREND_POINTS:
+            parts.append(
+                f"{TREND_WEEKS} haftada {tr(abs(change))} puan "
+                f"{'arttı' if change > 0 else 'azaldı'} "
+                f"(%{tr(before[bucket.series_id])} → %{tr(values[-1])})"
             )
+        if abs(run) >= STREAK_WEEKS:
+            parts.append(f"üst üste {abs(run)} haftadır {'artıyor' if run > 0 else 'azalıyor'}")
+        if parts:
+            text = f"{bucket.label} vadede faiz {', '.join(parts)}."
+            found.append(Signal("trend", bucket.series_id, text))
         today, previous = view_bucket(now, bucket), view_bucket(last, bucket)
         if today.spread_funding * previous.spread_funding < 0:
             found.append(
@@ -99,4 +95,4 @@ def current_signals(db: sqlite3.Connection) -> list[Signal]:
                 f"{'üzerinde' if gap > 0 else 'altında'}.",
             )
         )
-    return found
+    return sorted(found, key=lambda signal: ORDER.index(signal.rule))

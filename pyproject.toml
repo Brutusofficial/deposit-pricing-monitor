@@ -5,8 +5,10 @@ description = "Decision support for Turkish lira deposit pricing, built on publi
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "httpx>=0.28,<1",
+    "fastapi>=0.170,<1",
+    "httpx2>=2.18,<3",
     "pydantic-settings>=2.16,<3",
+    "uvicorn>=0.58,<1",
 ]
 
 [project.optional-dependencies]
@@ -20,7 +22,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-deposit_monitor = ["*.sql"]
+deposit_monitor = ["*.sql", "web/*", "web/vendor/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

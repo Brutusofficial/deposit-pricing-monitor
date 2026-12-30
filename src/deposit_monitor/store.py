@@ -35,6 +35,16 @@ def connect(path: Path | str = DB_PATH) -> sqlite3.Connection:
     return db
 
 
+def connect_read_only(path: Path | str = DB_PATH) -> sqlite3.Connection:
+    """For the API. It cannot change the data, whatever a request contains.
+
+    FastAPI may open and use the connection in different worker threads, one after the
+    other, so SQLite's same-thread check is switched off. Connections are never shared.
+    """
+    uri = Path(path).resolve().as_uri() + "?mode=ro"
+    return sqlite3.connect(uri, uri=True, check_same_thread=False)
+
+
 def latest_raw(db: sqlite3.Connection, series_id: str) -> dict[str, str]:
     return {day: value for day, value, _ in db.execute(LATEST_RAW, (series_id,))}
 

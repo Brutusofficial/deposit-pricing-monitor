@@ -9,7 +9,7 @@ Three things about this API are unusual:
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
-import httpx
+import httpx2
 
 BASE_URL = "https://evds3.tcmb.gov.tr/igmevdsms-dis/"
 MAX_OBSERVATIONS = 1000
@@ -52,11 +52,11 @@ def parse_day(text: str) -> date:
 
 
 class EvdsClient:
-    def __init__(self, api_key: str, transport: httpx.BaseTransport | None = None):
+    def __init__(self, api_key: str, transport: httpx2.BaseTransport | None = None):
         if not api_key.strip():
             raise EvdsError("EVDS_API_KEY is empty. Copy .env.example to .env and add your key.")
         # Redirects stay off: the key must only ever be sent to the official address.
-        self._http = httpx.Client(
+        self._http = httpx2.Client(
             headers={"key": api_key.strip()},
             timeout=30,
             follow_redirects=False,
@@ -72,7 +72,7 @@ class EvdsClient:
     def _get(self, path: str) -> object:
         try:
             response = self._http.get(BASE_URL + path)
-        except httpx.HTTPError as error:
+        except httpx2.HTTPError as error:
             raise EvdsError(f"Could not reach EVDS: {type(error).__name__}: {error}") from error
         if response.status_code in (401, 403):
             raise EvdsError("EVDS refused the key (HTTP 403). Check EVDS_API_KEY in .env.")

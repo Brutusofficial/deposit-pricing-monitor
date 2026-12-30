@@ -26,6 +26,7 @@ class BucketView:
     published: float  # as TCMB prints it: annual compound
     simple: float  # what a branch would quote for this term
     funding: float  # rolling central bank funding (AOFM) for the same term
+    policy: float  # rolling weekly repo at the policy rate for the same term
     spread_funding: float  # simple - funding, negative means deposits are cheaper
     spread_tlref: float
     spread_policy: float
@@ -89,6 +90,7 @@ def view_bucket(week: dict, bucket: Bucket, days: int | None = None) -> BucketVi
     # AOFM is treated as overnight money. That is exact while banks are funded at the overnight
     # lending rate, and a slight overstatement when they are funded by weekly repo.
     funding = rates.rolled_to_term(aofm, OVERNIGHT, days)
+    policy = rates.rolled_to_term(week["policy_rate"], ONE_WEEK, days)
 
     usable_cost = spread_usable = spread_range = None
     if date.fromisoformat(week["day"]) >= RULES_VALID_FROM:
@@ -109,9 +111,10 @@ def view_bucket(week: dict, bucket: Bucket, days: int | None = None) -> BucketVi
         published=published,
         simple=simple,
         funding=funding,
+        policy=policy,
         spread_funding=simple - funding,
         spread_tlref=simple - rates.rolled_to_term(week["tlref"], OVERNIGHT, days),
-        spread_policy=simple - rates.rolled_to_term(week["policy_rate"], ONE_WEEK, days),
+        spread_policy=simple - policy,
         naive_spread=published - aofm,
         usable_cost=usable_cost,
         spread_usable=spread_usable,

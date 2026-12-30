@@ -2,7 +2,7 @@
 
 TCMB'nin herkese açık verileriyle çalışan, TL mevduat fiyatlaması için küçük bir karar destek paneli.
 
-> Yapım aşamasında. Şu an hazır olan: veri hattı, hesaplama katmanı ve komut satırı özeti.
+> Yapım aşamasında. Şu an hazır olan: veri hattı, hesaplama katmanı, API ve dashboard.
 
 ## Neden basit çıkarma yetmiyor?
 
@@ -35,6 +35,7 @@ cp .env.example .env      # sonra .env içine kendi EVDS anahtarını yaz
 python -m deposit_monitor verify   # her seri kodunu EVDS kataloğuyla karşılaştırır
 python -m deposit_monitor update   # yeni veriyi indirir, temiz tabloları yeniden kurar
 python -m deposit_monitor report   # güncel durumu yazar, anahtar gerektirmez
+python -m deposit_monitor serve    # panel: http://127.0.0.1:8000  API belgesi: /docs
 pytest                             # testler, anahtar ve internet gerektirmez
 ```
 
@@ -53,6 +54,16 @@ EVDS -> raw_observations -> kalite kuralları -> observations
 | Okunamayan, aralık dışı veya ileri tarihli değer | Hata: temiz tabloya alınmaz |
 | Olağandışı sıçrama, eksik dönem, güncellenmeyen seri | Uyarı: değer kalır, işaretlenir |
 | Politika faizi dosyası ile aylık BIS serisi uyuşmuyor | Uyarı |
+
+## API
+
+| Uç | Ne verir |
+|---|---|
+| `GET /api/snapshot` | Son hafta: ana faizler, vade tablosu, uyarılar |
+| `GET /api/history/{vade}` | Bir vadenin haftalık geçmişi, tüm faizler aynı ölçüde |
+| `GET /api/scenario?days=32&rate=38` | Marj, başabaş faiz ve müşterinin net getirisi |
+| `GET /api/series/{seri}` | TCMB'nin yayımladığı haliyle bir seri |
+| `GET /api/quality` | Dışarıda bırakılan veya işaretlenen değerler |
 
 ## Sınırlar
 

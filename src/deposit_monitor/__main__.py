@@ -3,6 +3,7 @@
 python -m deposit_monitor verify    check every series code against EVDS
 python -m deposit_monitor update    download new data and rebuild the clean tables
 python -m deposit_monitor report    print the current situation (no key or internet needed)
+python -m deposit_monitor serve     open the dashboard on http://127.0.0.1:8000
 """
 
 import argparse
@@ -10,6 +11,8 @@ import sys
 from collections import Counter
 from contextlib import closing
 from datetime import date
+
+import uvicorn
 
 from deposit_monitor import store
 from deposit_monitor.analytics import naive_sign_errors, snapshot
@@ -98,10 +101,16 @@ def main() -> int:
     updater = commands.add_parser("update", help="download new data and rebuild clean tables")
     updater.add_argument("--full", action="store_true", help="download the whole history again")
     commands.add_parser("report", help="print the current situation")
+    server = commands.add_parser("serve", help="run the API and the dashboard")
+    server.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     try:
         if args.command == "report":
             return run_report()
+        if args.command == "serve":
+            # 127.0.0.1 means: reachable from this computer only.
+            uvicorn.run("deposit_monitor.api:app", host="127.0.0.1", port=args.port)
+            return 0
         with EvdsClient(Settings().evds_api_key.get_secret_value()) as client:
             return run_verify(client) if args.command == "verify" else run_update(client, args.full)
     except (EvdsError, LookupError) as error:

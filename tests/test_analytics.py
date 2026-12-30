@@ -131,11 +131,20 @@ def test_each_signal_fires_on_its_own_condition(db):
         db.execute("UPDATE policy_rate SET rate = 36")
     assert {
         ("trend", "deposit_3m"),
-        ("streak", "deposit_3m"),
         ("sign_change", "deposit_3m"),
         ("inverted_curve", "deposit_12m"),
         ("policy_gap", "funding_cost"),
     } <= rules(db)
+
+
+def test_trend_and_streak_for_one_maturity_are_one_sentence(db):
+    for i in range(5):
+        set_value(db, "deposit_3m", LAST - timedelta(weeks=i), 50 - i)
+    (signal,) = [s for s in current_signals(db) if s.series_id == "deposit_3m"]
+    assert signal.text == (
+        "3 aya kadar vadede faiz 4 haftada 4,00 puan arttı (%46,00 → %50,00), "
+        "üst üste 5 haftadır artıyor."
+    )
 
 
 def test_streak_counts_only_the_current_run():

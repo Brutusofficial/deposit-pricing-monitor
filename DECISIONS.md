@@ -79,3 +79,25 @@ kullanır. Yoksa panel, karar anında kimsenin bilmediği bir sayıyla hesap yap
 
 Dört haftada 1 puanlık değişim, dört haftalık seri, yön değişimi, ters vade eğrisi, politika faizi
 ile fiili fonlama farkı. Model yok, çünkü karar verici uyarının nedenini tek cümlede görebilmeli.
+
+## 14. Dashboard: tek HTML sayfası ve ECharts, Next.js değil
+
+Tek ekran ve birkaç etkileşim için derleme adımı, Node ve ikinci bir proje gerekmiyor. Aynı dosyalar
+hem FastAPI'den hem GitHub Pages'ten sunulabilir. Çok sayfalı, girişli bir ürün olsaydı Next.js
+mantıklı olurdu.
+
+## 15. Hesap yalnızca Python'da
+
+Sayfa sayı üretmez, API'den geleni gösterir. Senaryo kaydırıcıları da her seferinde API'ye sorar. Aynı
+formülü iki dilde yazmak, birinin sessizce yanlış kalması demektir.
+
+## 16. Ekranın ilk cümlesi sonucu söyler
+
+Karar verici önce "3 aya kadar mevduat, TCMB'den borçlanmaktan 1,36 puan ucuz" cümlesini görür.
+Altındaki grafik üç sayıyı tek eksende gösterir: yayımlanan faiz, gerçek maliyet, TCMB fonlaması.
+Ucuz ve pahalı ayrımı renge bırakılmaz, her zaman yazıyla da söylenir.
+
+## 17. API veritabanını salt okunur açar
+
+Hiçbir istek veriyi değiştiremez. Sunucu yalnızca bu bilgisayardan erişilen 127.0.0.1 adresinde
+çalışır. Senaryo girdileri aralık dışıysa 422 döner.

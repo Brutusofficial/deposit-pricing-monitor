@@ -2,7 +2,7 @@
 
 from datetime import date
 
-import httpx
+import httpx2
 import pytest
 
 from deposit_monitor.evds import EvdsClient, EvdsError, parse_day
@@ -11,18 +11,20 @@ KEY = "secret-test-key"
 START, END = date(2026, 12, 1), date(2026, 12, 31)
 
 
-def client_returning(response: httpx.Response, seen: list | None = None) -> EvdsClient:
-    def handler(request: httpx.Request) -> httpx.Response:
+def client_returning(response: httpx2.Response, seen: list | None = None) -> EvdsClient:
+    def handler(request: httpx2.Request) -> httpx2.Response:
         if seen is not None:
             seen.append(request)
         return response
 
-    return EvdsClient(KEY, transport=httpx.MockTransport(handler))
+    return EvdsClient(KEY, transport=httpx2.MockTransport(handler))
 
 
 def test_key_is_sent_as_header_and_never_in_the_url():
-    seen: list[httpx.Request] = []
-    client_returning(httpx.Response(200, json={"items": []}), seen).observations("TP.A", START, END)
+    seen: list[httpx2.Request] = []
+    client_returning(httpx2.Response(200, json={"items": []}), seen).observations(
+        "TP.A", START, END
+    )
     assert seen[0].headers["key"] == KEY
     assert KEY not in str(seen[0].url)
     assert str(seen[0].url).endswith(
@@ -36,7 +38,7 @@ def test_observations_are_sorted_and_empty_cells_are_skipped():
         {"Tarih": "11-12-2026", "TP_A": None},
         {"Tarih": "04-12-2026", "TP_A": "11"},
     ]
-    client = client_returning(httpx.Response(200, json={"items": items}))
+    client = client_returning(httpx2.Response(200, json={"items": items}))
     result = client.observations("TP.A", START, END)
     assert [(o.day, o.value) for o in result] == [
         (date(2026, 12, 4), 11.0),
@@ -46,14 +48,14 @@ def test_observations_are_sorted_and_empty_cells_are_skipped():
 
 def test_reaching_the_row_limit_is_an_error_because_old_rows_are_dropped_silently():
     items = [{"Tarih": "01-12-2026", "TP_A": "1"}] * 1000
-    client = client_returning(httpx.Response(200, json={"items": items}))
+    client = client_returning(httpx2.Response(200, json={"items": items}))
     with pytest.raises(EvdsError, match="1000-row limit"):
         client.observations("TP.A", START, END)
 
 
 def test_missing_column_is_an_error_not_an_empty_result():
     items = [{"Tarih": "01-12-2026", "TP_OTHER": "1"}]
-    client = client_returning(httpx.Response(200, json={"items": items}))
+    client = client_returning(httpx2.Response(200, json={"items": items}))
     with pytest.raises(EvdsError, match="TP_A is missing"):
         client.observations("TP.A", START, END)
 
@@ -61,9 +63,9 @@ def test_missing_column_is_an_error_not_an_empty_result():
 @pytest.mark.parametrize(
     ("response", "message"),
     [
-        (httpx.Response(403), "refused the key"),
-        (httpx.Response(302, headers={"location": "https://example.com/"}), "HTTP 302"),
-        (httpx.Response(200, text="<html></html>"), "did not return JSON"),
+        (httpx2.Response(403), "refused the key"),
+        (httpx2.Response(302, headers={"location": "https://example.com/"}), "HTTP 302"),
+        (httpx2.Response(200, text="<html></html>"), "did not return JSON"),
     ],
 )
 def test_bad_answers_raise_a_clear_error_without_the_key(response, message):
@@ -73,7 +75,7 @@ def test_bad_answers_raise_a_clear_error_without_the_key(response, message):
 
 
 def test_describe_returns_none_for_an_unknown_code():
-    assert client_returning(httpx.Response(200, json=[])).describe("TP.A") is None
+    assert client_returning(httpx2.Response(200, json=[])).describe("TP.A") is None
 
 
 def test_empty_key_is_rejected_before_any_request():
