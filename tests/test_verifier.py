@@ -108,3 +108,22 @@ def test_the_same_result_twice_is_refused_but_context_may_return():
     policy = "Politika faizi %36,00 seviyesinde."
     assert [p.rule for p in check_note([gap, gap], FACTS, WEEK)[1]] == ["repetition"]
     assert check_note([gap, policy, policy], FACTS, WEEK)[1] == []
+
+
+def test_equal_values_of_two_maturities_are_kept_apart():
+    """On 13 November 2026 two maturities both cost 35,28 and a correct note was refused."""
+    facts = [
+        Fact("deposit_1m_cost", Kind.LEVEL, "deposit_1m", 35.28, "1 ay", "%35,28"),
+        Fact("deposit_6m_cost", Kind.LEVEL, "deposit_6m", 35.28, "6 ay", "%35,28"),
+        Fact("deposit_1m_change", Kind.CHANGE, "deposit_1m", 1.15, "1 ay", "1,15 puan arttı"),
+        Fact("deposit_6m_change", Kind.CHANGE, "deposit_6m", -1.15, "6 ay", "1,15 puan azaldı"),
+    ]
+    note = [
+        "1 aya kadar mevduatın gerçek maliyeti %35,28 oldu.",
+        "6 aya kadar mevduatın gerçek maliyeti %35,28 oldu.",
+    ]
+    matches, problems = check_note(note, facts, WEEK)
+    assert [m.fact_id for m in matches] == ["deposit_1m_cost", "deposit_6m_cost"]
+    assert problems == []
+    # The same slip could also have let a wrong direction through.
+    assert "wrong_direction" in rules("Son 4 haftada 1 aya kadar faiz 1,15 puan azaldı.", facts)

@@ -260,9 +260,9 @@ def check_sentence(
         # then to the end, for lists that share one verb ("... 2,14 puan, ... 2,92 puan arttı").
         after = (end, numbers[index + 1].start() if index + 1 < len(numbers) else len(text))
         before = (numbers[index - 1].end() if index else 0, start)
-        # Two facts can share a value in the same week, so every candidate gets a chance.
+        # Two facts can share a value in the same week, so every fitting one gets a chance.
         results = [
-            (f, *_direction(f, text, start, (after, before, (end, len(text))))) for f in candidates
+            (f, *_direction(f, text, start, (after, before, (end, len(text))))) for f in fitting
         ]
         fact, rule, used = next((r for r in results if r[1] is None), results[0])
         if rule is not None:

@@ -166,3 +166,19 @@ artık modele verilmiyor. Bu yüzden ölçümdeki not sayısı 306'dan 300'e ind
 On haftalık ölçüm bir isteğin on dakikayı aşmasıyla yarıda kaldı ve o ana kadarki sonuçlar kayboldu.
 Üç değişiklik yapıldı: cevap en fazla 1.200 token, istek en fazla 240 saniye ve her haftanın sonucu
 anında dosyaya yazılıyor. Zaman aşımı artık bütün ölçümü değil bir denemeyi harcıyor.
+
+## 26. Reddedilen her not elle okundu, bir hata daha çıktı
+
+On haftalık ölçümde Qwen'in 6 notu ilk denemede geçti, 9'u üç denemede yayımlandı. Retler tek tek
+veriyle karşılaştırıldı:
+
+- **Haksız ret (13 Kasım).** 1 aya kadar ve 6 aya kadar vadenin maliyeti o hafta tesadüfen aynıydı
+  (%35,28). Doğrulayıcı doğru vadeyi buluyor ama eşleştirmeyi elenmemiş listeden yapıyordu. Doğru bir
+  not "aynı bilgi iki kez yazılmış" diye üç kez reddedildi. Aynı hata, iki sayı eşit olduğunda yanlış
+  yönü de geçirebilirdi. Düzeltildi, iki durum için de test yazıldı.
+- **Haklı ret (16 Ekim, 30 Ekim, 20 Kasım).** Model üç kez "politika faizi sabit kaldı" yazdı. Oysa ona
+  yalnızca o haftanın değeri veriliyor, önceki haftaları bilmesi mümkün değil. 30 Ekim'de ifade
+  üstelik yanıltıcıydı: faiz bir hafta önce %37'den %36'ya inmişti.
+
+300 doğru not üzerindeki ölçüm bu hatayı göstermemişti, çünkü ürettiğimiz notlar yalnızca 3 aya kadar
+vadeden söz ediyordu. Gerçek model çıktısı, üretilen testin görmediği yeri gösterdi.
