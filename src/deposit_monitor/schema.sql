@@ -42,3 +42,46 @@ CREATE TABLE IF NOT EXISTS policy_rate (
     effective_date TEXT PRIMARY KEY,
     rate           REAL NOT NULL
 );
+
+-- Views are dropped and created again on every connection, so editing one is enough.
+
+-- One row per week. Deposit and loan figures describe the week ending on that Friday, so
+-- the daily money market rates are averaged over the same seven days.
+DROP VIEW IF EXISTS weekly;
+CREATE VIEW weekly AS
+SELECT
+    d.day,
+    MAX(CASE WHEN w.series_id = 'deposit_1m' THEN w.value END)      AS deposit_1m,
+    MAX(CASE WHEN w.series_id = 'deposit_3m' THEN w.value END)      AS deposit_3m,
+    MAX(CASE WHEN w.series_id = 'deposit_6m' THEN w.value END)      AS deposit_6m,
+    MAX(CASE WHEN w.series_id = 'deposit_12m' THEN w.value END)     AS deposit_12m,
+    MAX(CASE WHEN w.series_id = 'loan_commercial' THEN w.value END) AS loan_commercial,
+    (SELECT AVG(o.value) FROM observations o
+      WHERE o.series_id = 'funding_cost'
+        AND o.day > date(d.day, '-7 days') AND o.day <= d.day)      AS funding_cost,
+    (SELECT AVG(o.value) FROM observations o
+      WHERE o.series_id = 'tlref'
+        AND o.day > date(d.day, '-7 days') AND o.day <= d.day)      AS tlref,
+    (SELECT p.rate FROM policy_rate p
+      WHERE p.effective_date <= d.day
+      ORDER BY p.effective_date DESC LIMIT 1)                       AS policy_rate,
+    -- Only inflation figures already published in that week: month m comes out around the
+    -- 3rd of the next month, so it is used from the 6th on. This avoids look-ahead.
+    (SELECT i.yearly FROM inflation i
+      WHERE date(i.day, '+1 month', '+5 days') <= d.day
+      ORDER BY i.day DESC LIMIT 1)                                  AS inflation,
+    (SELECT o.value FROM observations o
+      WHERE o.series_id = 'cpi_expected_12m' AND date(o.day, '+1 month') <= d.day
+      ORDER BY o.day DESC LIMIT 1)                                  AS expected_inflation
+FROM (SELECT DISTINCT day FROM observations WHERE series_id = 'deposit_3m') d
+JOIN observations w ON w.day = d.day
+GROUP BY d.day;
+
+-- Annual inflation: this month's price index against the same month a year ago.
+DROP VIEW IF EXISTS inflation;
+CREATE VIEW inflation AS
+SELECT now.day, (now.value / past.value - 1) * 100 AS yearly
+FROM observations now
+JOIN observations past
+  ON past.series_id = 'cpi' AND past.day = date(now.day, '-1 year')
+WHERE now.series_id = 'cpi';

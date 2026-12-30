@@ -50,3 +50,32 @@ görüldü. Kesim artık takvim yılı başında.
 
 Birkaç bin satır, tek kullanıcı, kurulum gerektirmeyen tek dosya. DuckDB büyük analitik sorgular
 için daha uygun olurdu, burada öyle bir yük yok.
+
+## 9. Ortak ölçü: vadeye karşılık gelen basit faiz
+
+Şube fiyatı böyle söylenir ("32 gün, %38"). Bileşik mevduat faizi bu ölçüye indirilir, gecelik
+fonlama da aynı vade boyunca yenilenerek bu ölçüye çıkarılır. İlk plandaki tablo yalnızca mevduatı
+dönüştürüyordu ve farkı -1,25 gösteriyordu. Doğrusu -1,91. Formül, TCMB metaverisindeki dört
+örnekle test ediliyor.
+
+## 10. Zorunlu karşılık maliyete dahil
+
+Toplanan 100 TL'nin 17 TL'si TCMB'de kalır ve AOFM'nin %90'ı kadar getiri alır. Maliyet, kalan 83
+TL'ye bölünür. Kurallar `rules.py` içinde kaynağıyla duruyor. Kaynak: Zorunlu Karşılıklar Hakkında
+Tebliğ (2013/15) ve TCMB duyurusu 2026-52.
+
+## 11. Vade varsayımı açıkça gösterilir
+
+TCMB vade diliminin içindeki ortalama günü yayımlamıyor. Her dilim için bir gün sayısı varsaydık ve
+dilimin en kısa ve en uzun gününde de hesapladık. 3 aya kadar vadede fark -1,36 ile -1,24 arasında
+kalıyor, yani sonuç bu varsayıma duyarlı değil.
+
+## 12. Geleceği görmek yok
+
+Enflasyon, ait olduğu aydan sonra açıklanır. Geçmiş haftalar yalnızca o gün bilinen enflasyonu
+kullanır. Yoksa panel, karar anında kimsenin bilmediği bir sayıyla hesap yapmış olurdu.
+
+## 13. Sinyaller sabit kurallarla üretilir
+
+Dört haftada 1 puanlık değişim, dört haftalık seri, yön değişimi, ters vade eğrisi, politika faizi
+ile fiili fonlama farkı. Model yok, çünkü karar verici uyarının nedenini tek cümlede görebilmeli.

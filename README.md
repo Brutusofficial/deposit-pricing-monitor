@@ -2,7 +2,21 @@
 
 TCMB'nin herkese açık verileriyle çalışan, TL mevduat fiyatlaması için küçük bir karar destek paneli.
 
-> Yapım aşamasında. Şu an hazır olan: EVDS bağlantısı, seri kodu doğrulaması ve veri hattı.
+> Yapım aşamasında. Şu an hazır olan: veri hattı, hesaplama katmanı ve komut satırı özeti.
+
+## Neden basit çıkarma yetmiyor?
+
+TCMB mevduat faizini yıllık bileşik yayımlıyor, fonlama maliyeti (AOFM) ise gecelik basit faiz.
+18 Aralık 2026 haftası, 3 aya kadar vade, 32 günlük:
+
+| | Mevduat | TCMB fonlaması | Fark |
+|---|---|---|---|
+| Dönüştürmeden | %44,97 | %39,00 | +5,97 (mevduat pahalı görünür) |
+| İkisi de 32 günlük basit faiz | %37,75 | %39,65 | -1,91 |
+| Zorunlu karşılık dahil | %38,29 | %39,65 | -1,36 (mevduat ucuz) |
+
+2019'dan bu yana 416 haftanın 172'sinde dönüştürülmemiş fark ters yönü gösteriyor. Fonlamanın
+gecelik değil haftalık yenilendiği varsayılırsa bu sayı 159.
 
 ## Kurulum
 
@@ -20,6 +34,7 @@ cp .env.example .env      # sonra .env içine kendi EVDS anahtarını yaz
 ```bash
 python -m deposit_monitor verify   # her seri kodunu EVDS kataloğuyla karşılaştırır
 python -m deposit_monitor update   # yeni veriyi indirir, temiz tabloları yeniden kurar
+python -m deposit_monitor report   # güncel durumu yazar, anahtar gerektirmez
 pytest                             # testler, anahtar ve internet gerektirmez
 ```
 
@@ -38,6 +53,15 @@ EVDS -> raw_observations -> kalite kuralları -> observations
 | Okunamayan, aralık dışı veya ileri tarihli değer | Hata: temiz tabloya alınmaz |
 | Olağandışı sıçrama, eksik dönem, güncellenmeyen seri | Uyarı: değer kalır, işaretlenir |
 | Politika faizi dosyası ile aylık BIS serisi uyuşmuyor | Uyarı |
+
+## Sınırlar
+
+- Hesap TMSF primi, işletme gideri ve BSMV'yi içermez.
+- Zorunlu karşılık etkisi yalnızca 26 Kasım 2026 sonrası için hesaplanır. Önceki oranların tarihçesi
+  toplanmadı.
+- Fonlama, AOFM'nin vade boyunca sabit kaldığını varsayar. Uzun vadelerde fark, faiz indirimi
+  beklentisini de içerir. 1 yıla kadar vadedeki -5,69 puan "ucuz fonlama" diye okunmamalıdır.
+- Veriler sektör ortalamasıdır, tek bir bankanın fiyatı değildir.
 
 ## Veri kaynağı
 
