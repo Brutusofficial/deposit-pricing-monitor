@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from deposit_monitor import analytics, store
+from deposit_monitor.note import current_note
 from deposit_monitor.rules import BUCKETS, CHECKED_ON
 from deposit_monitor.series import BY_ID
 from deposit_monitor.signals import current_signals
@@ -56,6 +57,12 @@ def get_snapshot(db: Database) -> dict:
         "naive_sign_errors": {"wrong": wrong, "total": total},
         "rules_checked_on": CHECKED_ON,
     }
+
+
+@app.get("/api/note")
+def get_note(db: Database) -> dict:
+    """The weekly note, only if every number in it still matches the data."""
+    return current_note(db)
 
 
 @app.get("/api/history/{series_id}")

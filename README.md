@@ -2,7 +2,7 @@
 
 TCMB'nin herkese açık verileriyle çalışan, TL mevduat fiyatlaması için küçük bir karar destek paneli.
 
-> Yapım aşamasında. Şu an hazır olan: veri hattı, hesaplama katmanı, API ve dashboard.
+> Yapım aşamasında. Şu an hazır olan: veri hattı, hesaplama, API, dashboard ve doğrulanan haftalık not.
 
 ## Neden basit çıkarma yetmiyor?
 
@@ -36,6 +36,8 @@ python -m deposit_monitor verify   # her seri kodunu EVDS kataloğuyla karşıla
 python -m deposit_monitor update   # yeni veriyi indirir, temiz tabloları yeniden kurar
 python -m deposit_monitor report   # güncel durumu yazar, anahtar gerektirmez
 python -m deposit_monitor serve    # panel: http://127.0.0.1:8000  API belgesi: /docs
+python -m deposit_monitor note     # yerel model haftalık notu yazar, doğrulayıcı denetler
+python -m deposit_monitor evaluate # doğrulayıcıyı ölçer, --model eklenirse modeli de
 pytest                             # testler, anahtar ve internet gerektirmez
 ```
 
@@ -55,11 +57,32 @@ EVDS -> raw_observations -> kalite kuralları -> observations
 | Olağandışı sıçrama, eksik dönem, güncellenmeyen seri | Uyarı: değer kalır, işaretlenir |
 | Politika faizi dosyası ile aylık BIS serisi uyuşmuyor | Uyarı |
 
+## Yapay zeka notu ve doğrulayıcı
+
+Yerel bir model (varsayılan Qwen 3.5 9B, Ollama) haftanın notunu JSON olarak yazar. Not ancak
+doğrulayıcıdan geçerse yayımlanır. Doğrulayıcı model kullanmaz, sabit kurallarla çalışır:
+
+1. Nottaki her sayı veride var mı?
+2. Birim doğru mu? Oran % ile, fark puan ile yazılır.
+3. Sayı doğru faize, vadeye, döneme ve kıyasa mı ait? "Politika faizi %39,00" reddedilir, çünkü
+   39,00 gerçek bir sayıdır ama fonlama faizidir.
+4. Yön doğru mu? Arttı ya da azaldı, ucuz ya da pahalı.
+5. Verinin desteklemediği iddia var mı? Neden, tahmin, öneri, rekor, yorum.
+
+Ret nedeni modele geri gönderilir, en fazla üç deneme yapılır. Yayımlanan not her açılışta yeniden
+doğrulanır. TCMB veriyi düzeltirse eski not kendiliğinden kalkar.
+
+**Ölçüm:** Son 104 haftanın gerçek verisiyle 300 doğru not üretildi, hiçbiri reddedilmedi. Aynı
+notlardan 15 hata türüyle 4.244 bozuk not üretildi, hepsi yakalandı. Hataları ve kuralları aynı kişi
+yazdığı için bu sonuç kuralların tasarlandığı gibi çalıştığını gösterir, modelin yapabileceği her
+hatanın yakalanacağını değil.
+
 ## API
 
 | Uç | Ne verir |
 |---|---|
 | `GET /api/snapshot` | Son hafta: ana faizler, vade tablosu, uyarılar |
+| `GET /api/note` | Haftalık not, yalnızca hâlâ veriyle uyuşuyorsa |
 | `GET /api/history/{vade}` | Bir vadenin haftalık geçmişi, tüm faizler aynı ölçüde |
 | `GET /api/scenario?days=32&rate=38` | Marj, başabaş faiz ve müşterinin net getirisi |
 | `GET /api/series/{seri}` | TCMB'nin yayımladığı haliyle bir seri |

@@ -109,3 +109,60 @@ kuruldu:
 
 Hiçbir istek veriyi değiştiremez. Sunucu yalnızca bu bilgisayardan erişilen 127.0.0.1 adresinde
 çalışır. Senaryo girdileri aralık dışıysa 422 döner.
+
+## 18. Doğrulayıcı modelin kaynak beyanına güvenmez
+
+Modelden "bu sayı şu veriden geldi" diye etiket istemek kolay olurdu, ama etiket de yanlış olabilir.
+Doğrulayıcı metindeki her sayıyı kendisi bulur ve veriyle eşleştirir.
+
+## 19. Modeli denetleyen ikinci bir model yok
+
+İkinci model de aynı türden hata yapabilir ve kararını açıklayamaz. Sabit kurallar her seferinde aynı
+sonucu verir ve ret nedenini tek cümlede söyler.
+
+## 20. Şüphede reddeder
+
+Doğru bir notu boşuna reddetmenin bedeli bir deneme daha. Yanlış bir notu yayımlamanın bedeli güven.
+Bu yüzden bazı doğru ama alışılmadık cümleler de reddedilebilir.
+
+## 21. Üretilen hatalar yetmedi, elle de saldırıldı
+
+İlk sürüm kendi ürettiğimiz bozuk notların tamamını yakalıyordu. Elle yazılan 15 sinsi cümlenin ise
+8'ini kaçırdı: "1,36 puan ucuz değil", "bu hafta 2,92 puan arttı" (aslında dört haftada), "politika
+faizine göre 1,36 puan ucuz" (aslında fonlamaya göre). Kurallar genişletildi, bu tür cümleler kalıcı
+test oldu. Ölçüm ayrıca 306 doğru notun 6'sının boşuna reddedildiğini gösterdi: aynı hafta iki bilgi
+aynı sayıya denk gelince yanlış olan seçiliyordu.
+
+## 22. Not her okunduğunda yeniden doğrulanır
+
+TCMB geçmiş veriyi düzeltebiliyor. Yazıldığında doğru olan not sonradan yanlış hale gelebilir.
+
+## 23. İlk gerçek model çıktısından öğrenilenler (30 Aralık 2026, Qwen 3.5 9B)
+
+İlk deneme reddedildi. Model, mevduatın fonlamaya göre "1,74 ile 5,69 puan arasında ucuz" olduğunu
+yazmıştı. En küçük fark 1,36 puandı, yani aralık yanlıştı. İkinci deneme geçti, sayıları doğruydu
+ama notu okuyunca iki zayıflık görüldü:
+
+- **Doğru ama yanıltıcı.** Not, 1 yıla kadar vadedeki "5,69 puan ucuz" bilgisini öne çıkardı. Bu
+  fark faiz indirimi beklentisini de içerir ve açıklamasız yanıltır. Uzun vadelerin farkı artık
+  modele hiç verilmiyor.
+- **Tekrar.** Başlık ile son cümle aynı bilgiyi veriyordu. Aynı sonucun iki kez yazılması artık ret
+  nedeni.
+
+Ders: Sayıların doğru olması yetmiyor, modele hangi bilginin verildiği de bir tasarım kararı.
+
+## 24. Doğrulayıcının da hatası olur: doğru bir cümle iki kez reddedildi
+
+Qwen ikinci çalıştırmada "Politika faizi %36,00 iken TCMB fonlama faizi %39,00 seviyesinde ve 3,00
+puan üzerinde" yazdı. Cümle doğruydu, doğrulayıcı reddetti. Kural, kıyasın neye göre yapıldığını en
+yakın kelimeden tahmin ediyordu. Artık Türkçe ekten okuyor: "politika faizinin", "fonlamasından".
+Ek yoksa cümlenin son öznesine bakıyor. Cümle kalıcı test oldu.
+
+Aynı çıktıda "0,01 puan azaldı" bilgisi de vardı: doğru ama gereksiz. 0,10 puandan küçük değişimler
+artık modele verilmiyor. Bu yüzden ölçümdeki not sayısı 306'dan 300'e indi.
+
+## 25. Modelin cevabına üst sınır
+
+On haftalık ölçüm bir isteğin on dakikayı aşmasıyla yarıda kaldı ve o ana kadarki sonuçlar kayboldu.
+Üç değişiklik yapıldı: cevap en fazla 1.200 token, istek en fazla 240 saniye ve her haftanın sonucu
+anında dosyaya yazılıyor. Zaman aşımı artık bütün ölçümü değil bir denemeyi harcıyor.

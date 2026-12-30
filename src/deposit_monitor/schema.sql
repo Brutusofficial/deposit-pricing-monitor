@@ -43,6 +43,18 @@ CREATE TABLE IF NOT EXISTS policy_rate (
     rate           REAL NOT NULL
 );
 
+-- Every attempt of the language model is kept, also the rejected ones, with the reasons.
+CREATE TABLE IF NOT EXISTS notes (
+    id         INTEGER PRIMARY KEY,
+    week       TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    model      TEXT NOT NULL,
+    attempt    INTEGER NOT NULL,
+    status     TEXT NOT NULL CHECK (status IN ('published', 'rejected')),
+    raw_answer TEXT NOT NULL,
+    issues     TEXT NOT NULL               -- JSON list
+);
+
 -- Views are dropped and created again on every connection, so editing one is enough.
 
 -- One row per week. Deposit and loan figures describe the week ending on that Friday, so

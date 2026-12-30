@@ -100,6 +100,10 @@ def test_requests_cannot_write_to_the_database(filled):
     db.close()
 
 
+def test_note_endpoint_without_a_note(filled):
+    assert filled.get("/api/note").json() == {"status": "missing"}
+
+
 def test_page_and_its_files_are_served(client):
     page = client.get("/").text
     for file in ("style.css", "app.js", "vendor/echarts.common.min.js"):

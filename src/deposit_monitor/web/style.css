@@ -145,6 +145,14 @@ summary { cursor: pointer; width: fit-content; color: var(--blue-pen); text-deco
 .more th, .more td { padding: 7px 10px; border-bottom: 1px solid var(--rule); }
 .more th:first-child, .more td:first-child { padding-left: 0; }
 
+/* Weekly note */
+#note-body { margin-top: 8px; max-width: 62ch; }
+#note-body p + p { margin-top: 6px; }
+#note-body .lead { font-weight: 600; }
+#note-status { margin-top: 10px; }
+#note .more td { text-align: left; white-space: normal; }
+#note .more th { text-align: left; }
+
 /* History */
 .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 24px; }
 .ranges { display: flex; gap: 18px; }

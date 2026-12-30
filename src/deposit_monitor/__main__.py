@@ -4,20 +4,26 @@ python -m deposit_monitor verify    check every series code against EVDS
 python -m deposit_monitor update    download new data and rebuild the clean tables
 python -m deposit_monitor report    print the current situation (no key or internet needed)
 python -m deposit_monitor serve     open the dashboard on http://127.0.0.1:8000
+python -m deposit_monitor note      let the language model write the weekly note, then verify it
+python -m deposit_monitor evaluate  measure the verifier; add --model to measure the model too
 """
 
 import argparse
+import json
 import sys
 from collections import Counter
 from contextlib import closing
 from datetime import date
+from pathlib import Path
 
 import uvicorn
 
-from deposit_monitor import store
-from deposit_monitor.analytics import naive_sign_errors, snapshot
+from deposit_monitor import evaluation, store
+from deposit_monitor.analytics import naive_sign_errors, snapshot, weeks
 from deposit_monitor.config import Settings
 from deposit_monitor.evds import EvdsClient, EvdsError
+from deposit_monitor.llm import ModelError, from_settings
+from deposit_monitor.note import write_note
 from deposit_monitor.pipeline import update
 from deposit_monitor.series import CATALOGUE
 from deposit_monitor.signals import current_signals, tr
@@ -94,6 +100,65 @@ def run_report() -> int:
     return 0
 
 
+def run_note() -> int:
+    model = from_settings(Settings())
+    print(f"{model.name} yazıyor, bu birkaç dakika sürebilir...\n")
+    with closing(store.connect()) as db:
+        made = write_note(db, model)
+    for attempt in made:
+        print(f"Deneme {attempt.number}: {'YAYIMLANDI' if attempt.ok else 'REDDEDİLDİ'}")
+        for line in attempt.note.lines() if attempt.note else [attempt.raw_answer[:500]]:
+            print(f"  {line}")
+        for problem in attempt.problems:
+            print(f"  -> [{problem.rule}] {problem.text}: {problem.detail}")
+        print()
+    if not made[-1].ok:
+        print("Hiçbir deneme doğrulamadan geçmedi, not yayımlanmadı.")
+        return 1
+    print(f"Nottaki {len(made[-1].matches)} sayının tamamı veriyle eşleşti.")
+    return 0
+
+
+def run_evaluate(with_model: bool, last_weeks: int) -> int:
+    with closing(store.connect()) as db:
+        history = weeks(db)
+    if not history:
+        raise LookupError("The database is empty. Run: python -m deposit_monitor update")
+    result = {"date": date.today().isoformat(), "verifier": evaluation.test_verifier(history)}
+    v = result["verifier"]
+    print(f"Doğru not: {v['correct_notes']}, yanlışlıkla reddedilen: {v['refused_by_mistake']}\n")
+    print(f"{'Bilerek bozulan not':<28}{'Üretilen':>9}{'Yakalanan':>11}")
+    for name, count in v["broken_notes"].items():
+        print(f"{name:<28}{count['made']:>9}{count['caught']:>11}")
+    path = Path("data/evaluation.json")
+
+    def save() -> None:
+        path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    save()
+    if with_model:
+        model = from_settings(Settings())
+        print(f"\n{model.name} son {last_weeks} hafta için not yazıyor:")
+        results: list[dict] = []
+        for r in evaluation.test_model(model, history, last_weeks):
+            results.append(r)
+            result["model"] = evaluation.summary(model.name, results)
+            save()  # after every week, so an interruption loses nothing
+            outcome = "yayımlandı" if r["published"] else "reddedildi"
+            tries = len(r["attempts"])
+            print(f"  {r['week']}  {outcome}, {tries} deneme, {r['seconds']} sn", flush=True)
+        m = result["model"]
+        print(f"\nİlk denemede geçen: {m['passed_first_time']} / {m['weeks']}")
+        print(f"En fazla üç denemede yayımlanan: {m['published']} / {m['weeks']}")
+        problems = Counter(
+            p.split(":")[0] for r in results for a in r["attempts"] for p in a["problems"]
+        )
+        for rule, count in problems.most_common():
+            print(f"  {rule}: {count}")
+    print(f"\nAyrıntılar: {path}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="deposit_monitor")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -103,17 +168,25 @@ def main() -> int:
     commands.add_parser("report", help="print the current situation")
     server = commands.add_parser("serve", help="run the API and the dashboard")
     server.add_argument("--port", type=int, default=8000)
+    commands.add_parser("note", help="write and verify the weekly note")
+    evaluate = commands.add_parser("evaluate", help="measure the verifier and the model")
+    evaluate.add_argument("--model", action="store_true", help="also run the language model")
+    evaluate.add_argument("--weeks", type=int, default=10, help="weeks for the model (default 10)")
     args = parser.parse_args()
     try:
         if args.command == "report":
             return run_report()
+        if args.command == "note":
+            return run_note()
+        if args.command == "evaluate":
+            return run_evaluate(args.model, args.weeks)
         if args.command == "serve":
             # 127.0.0.1 means: reachable from this computer only.
             uvicorn.run("deposit_monitor.api:app", host="127.0.0.1", port=args.port)
             return 0
         with EvdsClient(Settings().evds_api_key.get_secret_value()) as client:
             return run_verify(client) if args.command == "verify" else run_update(client, args.full)
-    except (EvdsError, LookupError) as error:
+    except (EvdsError, LookupError, ModelError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
 

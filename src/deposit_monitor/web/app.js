@@ -143,6 +143,41 @@ function drawSignals() {
   $("signals").replaceChildren(...items.map((text) => make("li", "", text)));
 }
 
+// The note was written by a language model, so the page always says who wrote it and what was checked.
+function drawNote(note) {
+  const table = (head, rows) => {
+    const headRow = make("tr");
+    headRow.append(...head.map((text) => make("th", "", text)));
+    $("note-table").replaceChildren(headRow, ...rows.map((cells) => {
+      const row = make("tr");
+      row.append(...cells.map((text) => make("td", "", text)));
+      return row;
+    }));
+  };
+  const summary = $("note-details").querySelector("summary");
+  $("note-details").hidden = note.status === "missing";
+
+  if (note.status === "published") {
+    $("note-body").replaceChildren(make("p", "lead", note.headline), make("p", "", note.sentences.join(" ")));
+    $("note-status").textContent =
+      `${note.model} yazdı. Otomatik doğrulayıcı, nottaki ${note.checked.length} sayının tamamını veriyle eşleştirdi.`;
+    summary.textContent = "Sayılar nereden geldi?";
+    table(["Notta", "Veride"], note.checked.map((c) => [c.text, c.description]));
+    return;
+  }
+  const text = {
+    missing: "Bu hafta için not yazılmadı. Yazdırmak için: python -m deposit_monitor note",
+    rejected: `${note.model} ${note.attempts} kez denedi, hiçbiri doğrulamadan geçmedi. Not yayımlanmadı.`,
+    outdated: "Not yazıldıktan sonra veri veya kurallar değişti. Artık doğrulamadan geçmediği için yayından kaldırıldı.",
+  }[note.status];
+  $("note-body").replaceChildren();
+  $("note-status").textContent = text;
+  if (note.problems) {
+    summary.textContent = "Doğrulayıcı ne buldu?";
+    table(["Notta", "Sorun"], note.problems.map((p) => [p.text, p.detail]));
+  }
+}
+
 function drawChart() {
   const rows = state.weeks ? state.history.slice(-state.weeks) : state.history;
   const ink = css("--ink"), quiet = css("--ink-2"), line = css("--rule");
@@ -329,6 +364,10 @@ async function start() {
   drawMore();
   drawSignals();
   listen();
+  get("note").then(drawNote).catch((error) => {
+    drawNote({ status: "missing" });
+    $("note-status").textContent = `Not yüklenemedi: ${error.message}`;
+  });
   await select(state.selected);
 }
 
