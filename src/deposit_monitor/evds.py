@@ -7,7 +7,7 @@ Three things about this API are unusual:
 """
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import httpx
 
@@ -25,6 +25,14 @@ class SeriesInfo:
     name: str
     frequency: str
     end_date: str
+
+
+@dataclass(frozen=True)
+class RawObservation:
+    """One cell exactly as EVDS sent it. Kept as text so nothing is lost before we store it."""
+
+    day_text: str
+    value_text: str | None
 
 
 @dataclass(frozen=True)
@@ -89,8 +97,22 @@ class EvdsClient:
                 )
         return None
 
-    def observations(self, code: str, start: date, end: date) -> list[Observation]:
-        """Values between two dates, oldest first. Empty cells are skipped, never filled in."""
+    def raw_observations(self, code: str, start: date, end: date) -> list[RawObservation]:
+        """Every row between two dates, untouched.
+
+        Long periods are split into requests of at most two calendar years, 731 rows for a
+        daily series. The cuts fall on 1 January, and the start moves back to the first of its
+        month, because a cut inside a month can return that month twice or not at all.
+        """
+        rows: list[RawObservation] = []
+        start = start.replace(day=1)
+        while start <= end:
+            window_end = min(date(start.year + 1, 12, 31), end)
+            rows += self._window(code, start, window_end)
+            start = window_end + timedelta(days=1)
+        return rows
+
+    def _window(self, code: str, start: date, end: date) -> list[RawObservation]:
         payload = self._get(
             f"series={code}&startDate={start:%d-%m-%Y}&endDate={end:%d-%m-%Y}&type=json"
         )
@@ -103,9 +125,19 @@ class EvdsClient:
         column = code.replace(".", "_")  # TP.TRY.MT02 comes back as TP_TRY_MT02
         if items and not any(column in item for item in items):
             raise EvdsError(f"{code}: column {column} is missing from the answer")
-        result = [
-            Observation(parse_day(item["Tarih"]), float(item[column]))
+        return [
+            RawObservation(
+                day_text=str(item["Tarih"]),
+                value_text=None if item.get(column) in (None, "") else str(item[column]),
+            )
             for item in items
-            if item.get(column) not in (None, "")
+        ]
+
+    def observations(self, code: str, start: date, end: date) -> list[Observation]:
+        """Parsed values, oldest first. Empty cells are skipped, never filled in."""
+        result = [
+            Observation(parse_day(row.day_text), float(row.value_text))
+            for row in self.raw_observations(code, start, end)
+            if row.value_text is not None
         ]
         return sorted(result, key=lambda observation: observation.day)

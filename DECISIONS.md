@@ -26,3 +26,27 @@ Gereken yalnızca iki uç nokta. Kendi istemcimiz sayesinde anahtar sadece başl
 adrese gidiyor (yönlendirmeler kapalı). 1000 satır sınırına gelinirse veri sessizce eksik kalmıyor,
 hata veriyor. TCMB'nin resmi EVDS MCP hizmeti de var, ama veri hattının her çalışmada aynı sonucu
 vermesi gerektiği için araya dil modeli koymadık.
+
+## 5. Ham veri silinmez, temiz veri her seferinde yeniden kurulur
+
+TCMB geçmiş haftaları düzeltebiliyor. Ham tabloya yalnızca ekleme yapılır, bu sayede hangi değeri
+ne zaman gördüğümüz belli olur. Temiz tablo ham veriden baştan üretilir. Bir kuralı değiştirmek
+için veriyi yeniden indirmek gerekmez.
+
+## 6. Olağandışı değer silinmez, işaretlenir
+
+Kuralları 2022-2026 verisiyle denedik. "Sıçrama" uyarıları Haziran-Ağustos 2023 faiz artışlarına ve
+Mart 2025 dalgasına denk geldi. Aykırı değer diye silseydik en önemli haftaları kaybederdik. Yalnızca
+imkansız değerler (okunamayan, aralık dışı, ileri tarihli) dışarıda bırakılır. Eksik hafta da
+doldurulmaz, uyarı olarak gösterilir.
+
+## 7. Uzun dönemler 1 Ocak'ta bölünür
+
+EVDS bir istekte en fazla 1000 satır veriyor. İlk sürüm dönemi 900 günlük parçalara bölüyordu.
+Gerçek veriyle denemede, ay ortasına denk gelen kesimin aynı ayı iki parçada birden getirebileceği
+görüldü. Kesim artık takvim yılı başında.
+
+## 8. SQLite
+
+Birkaç bin satır, tek kullanıcı, kurulum gerektirmeyen tek dosya. DuckDB büyük analitik sorgular
+için daha uygun olurdu, burada öyle bir yük yok.
