@@ -1,0 +1,11 @@
+# Secrets: the EVDS key lives only in .env
+.env
+
+# Local data and build output
+data/*.db
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
