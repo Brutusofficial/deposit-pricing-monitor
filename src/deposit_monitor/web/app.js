@@ -2,11 +2,9 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
-const format = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const lira = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
-const minus = (text) => text.replace("-", "−");
-const num = (value) => minus(format.format(value));
-const signed = (value) => (value > 0 ? "+" : "") + num(value);
+const decimals = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const whole = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+const num = (value) => decimals.format(value).replace("-", "−");
 const percent = (value) => "%" + num(value);
 const longDate = (iso) =>
   new Date(iso + "T00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
@@ -42,115 +40,118 @@ const selectedBucket = () => state.snapshot.buckets.find((b) => b.series_id === 
 // Before the reserve rules we checked came into force there is no adjusted figure.
 const costOf = (b) => b.usable_cost ?? b.simple;
 const gapOf = (b) => b.spread_usable ?? b.spread_funding;
-const side = (gap) => (Math.abs(gap) < 0.05 ? "aynı" : gap < 0 ? "ucuz" : "pahalı");
-const sideClass = (gap) => (Math.abs(gap) < 0.05 ? "" : gap < 0 ? "cheap" : "dear");
-
-function drawHeadline() {
-  const b = selectedBucket();
-  const gap = gapOf(b);
-  $("headline").textContent = side(gap) === "aynı"
-    ? `${b.label} mevduatın maliyeti, TCMB fonlamasıyla aynı.`
-    : `${b.label} mevduat, TCMB’den borçlanmaktan ${num(Math.abs(gap))} puan ${side(gap)}.`;
-  const misleading = (b.naive_spread > 0) !== (gap > 0);
-  $("headline-note").textContent =
-    `Yayımlanan ${percent(b.published)} bileşik faiz, ${b.days} günlük basit faizde ${percent(b.simple)} eder. ` +
-    (misleading
-      ? `Bu dönüşüm yapılmazsa mevduat ${num(Math.abs(b.naive_spread))} puan ${side(b.naive_spread)} görünür.`
-      : "") +
-    (b.days > 92 ? " Uzun vadede fark, faizin değişeceği beklentisini de içerir." : "");
-}
+const isEven = (gap) => Math.abs(gap) < 0.05;
+const side = (gap) => (gap < 0 ? "ucuz" : "pahalı");
 
 function drawMarket() {
   const w = state.snapshot.week;
   fillList($("market"), [
     ["Politika faizi", percent(w.policy_rate)],
-    ["Fiili TCMB fonlaması (AOFM)", percent(w.funding_cost)],
+    ["TCMB fonlama faizi (AOFM)", percent(w.funding_cost)],
     ["TLREF", percent(w.tlref)],
     ["Yıllık enflasyon", percent(w.inflation)],
     ["12 ay sonrası beklenti", percent(w.expected_inflation)],
-    ["Ticari kredi ile mevduat farkı", num(state.snapshot.loan_margin) + " puan"],
   ]);
 }
 
-function drawLadder() {
+function drawConclusion() {
+  const b = selectedBucket(), gap = gapOf(b);
+  $("conclusion").textContent = isEven(gap)
+    ? `${b.label} mevduat ile TCMB fonlaması aynı maliyette.`
+    : `${b.label} mevduat, TCMB’den borçlanmaktan ${num(Math.abs(gap))} puan ${side(gap)}.`;
+
+  const misleading = !isEven(gap) && (b.naive_spread > 0) !== (gap > 0);
+  $("table-note").textContent =
+    `${b.label} vadede yayımlanan ${percent(b.published)}, ${b.days} günlük basit faizde ${percent(b.simple)} eder` +
+    (b.usable_cost === null ? ". " : `, zorunlu karşılıkla ${percent(b.usable_cost)} olur. `) +
+    (misleading ? `Bu çeviri yapılmasa mevduat ${num(Math.abs(b.naive_spread))} puan ${side(b.naive_spread)} görünürdü. ` : "") +
+    (b.days > 92 ? "Uzun vadede fark, faizin değişeceği beklentisini de içerir." : "");
+  for (const mark of document.querySelectorAll(".selected-term")) mark.textContent = b.label;
+}
+
+function drawRates() {
   const buckets = state.snapshot.buckets;
   const all = buckets.flatMap((b) => [b.published, costOf(b), b.funding]);
-  const low = Math.min(...all), high = Math.max(...all);
+  const low = Math.floor(Math.min(...all)), high = Math.ceil(Math.max(...all));
   const place = (element, value) => {
     element.style.left = ((value - low) / (high - low)) * 100 + "%";
     return element;
   };
 
-  $("ladder").replaceChildren(...buckets.map((b) => {
+  const step = Math.max(1, Math.round((high - low) / 4));
+  const ticks = [];
+  for (let value = low; value <= high; value += step) ticks.push(place(make("span", "", "%" + value), value));
+  $("axis").replaceChildren(...ticks);
+
+  $("rates").replaceChildren(...buckets.map((b) => {
     const cost = costOf(b), gap = gapOf(b), chosen = b.series_id === state.selected;
-    const row = make("button", "rung");
-    row.type = "button";
-    row.setAttribute("role", "radio");
-    row.setAttribute("aria-checked", chosen);
-    row.tabIndex = chosen ? 0 : -1;
-    row.setAttribute("aria-label",
-      `${b.label}: yayımlanan ${percent(b.published)}, gerçek maliyet ${percent(cost)}, ` +
-      `TCMB fonlaması ${percent(b.funding)}, fark ${num(gap)} puan`);
-    row.onclick = () => select(b.series_id);
+    const row = make("tr", chosen ? "selected" : "");
 
-    const name = make("span", "rung-name", b.label);
-    name.append(make("small", "", `${b.days} gün`));
+    const radio = make("input");
+    Object.assign(radio, { type: "radio", name: "term", value: b.series_id, checked: chosen });
+    radio.onchange = () => select(b.series_id);
+    const label = make("label");
+    label.append(radio, b.label);
+    const term = make("td");
+    term.append(label);
+    row.onclick = (event) => {
+      if (!label.contains(event.target)) radio.click();
+    };
 
+    const move = place(make("span", "move"), Math.min(cost, b.published));
+    move.style.width = (Math.abs(b.published - cost) / (high - low)) * 100 + "%";
     const track = make("span", "track");
-    const shift = place(make("span", "shift"), Math.min(cost, b.published));
-    shift.style.width = (Math.abs(b.published - cost) / (high - low)) * 100 + "%";
-    track.append(
-      shift,
-      place(make("span", "mark ring"), b.published),
-      place(make("span", "mark tick"), b.funding),
-      place(make("span", "mark dot"), cost),
-      place(make("span", "value quiet", num(b.published)), b.published),
-      place(make("span", "value", num(b.funding)), b.funding),
-      place(make("span", "value strong", num(cost)), cost),
-    );
+    track.setAttribute("aria-hidden", "true"); // the same numbers are in the cells
+    track.append(move, place(make("span", "key ring"), b.published),
+      place(make("span", "key tick"), b.funding), place(make("span", "key dot"), cost));
+    const plot = make("td", "plot");
+    plot.append(track);
 
-    const result = make("span", "gap");
-    result.append(make("b", "", signed(gap)), make("small", sideClass(gap), `puan ${side(gap)}`));
-    row.append(name, track, result);
+    const result = make("td", "gap");
+    if (isEven(gap)) result.textContent = "aynı";
+    else result.append(make("b", "", num(Math.abs(gap))), make("span", "unit", " puan"), ` ${side(gap)}`);
+
+    row.append(term, make("td", "", num(b.published)), make("td", "real", num(cost)),
+      make("td", "", num(b.funding)), plot, result);
     return row;
   }));
 }
 
-function drawTable() {
-  const head = ["Vade", "Yayımlanan (bileşik)", "Basit", "Zorunlu karşılık sonrası", "TCMB fonlaması",
-    "Fark", "TLREF’e göre", "Politika faizine göre", "Reel (geçmiş)", "Reel (beklenen)"];
-  const headRow = make("tr");
-  headRow.append(...head.map((text) => make("th", "", text)));
-  const rows = state.snapshot.buckets.map((b) => {
+function drawMore() {
+  const columns = [
+    ["Basit faiz", (b) => b.simple],
+    ["TLREF’e göre fark", (b) => b.spread_tlref],
+    ["Politika faizine göre fark", (b) => b.spread_policy],
+    ["Reel, geçmiş enflasyon", (b) => b.real_past],
+    ["Reel, beklenen enflasyon", (b) => b.real_expected],
+  ];
+  const head = make("tr");
+  head.append(...["Vade", ...columns.map(([name]) => name)].map((name) => make("th", "", name)));
+  $("more").replaceChildren(head, ...state.snapshot.buckets.map((b) => {
     const row = make("tr");
-    const cells = [b.published, b.simple, b.usable_cost, b.funding, gapOf(b), b.spread_tlref, b.spread_policy,
-      b.real_past, b.real_expected];
-    row.append(make("td", "", b.label), ...cells.map((v) => make("td", "", v === null ? "yok" : num(v))));
+    row.append(make("td", "", b.label),
+      ...columns.map(([, value]) => make("td", "", value(b) === null ? "yok" : num(value(b)))));
     return row;
-  });
-  $("table").replaceChildren(headRow, ...rows);
+  }));
 }
 
 function drawSignals() {
   const { signals, naive_sign_errors: errors } = state.snapshot;
-  $("signals").replaceChildren(...(signals.length
-    ? signals.map((s) => make("li", "", s.text))
-    : [make("li", "", "Bu hafta eşikleri aşan bir hareket yok.")]));
-  $("naive").textContent =
-    `Bileşik faizden basit faizi doğrudan çıkarmak, ${errors.total} haftanın ${errors.wrong} tanesinde ` +
-    "ters yönü gösterirdi (3 aya kadar vade).";
+  const items = signals.length ? signals.map((s) => s.text) : ["Bu hafta eşikleri aşan bir hareket yok."];
+  $("naive").textContent = `3 aya kadar vadede bu çeviri yapılmasa, 2019’dan beri ${errors.total} haftanın ` +
+    `${errors.wrong} tanesinde ucuz ve pahalı yer değiştirirdi.`;
+  $("signals").replaceChildren(...items.map((text) => make("li", "", text)));
 }
 
 function drawChart() {
   const rows = state.weeks ? state.history.slice(-state.weeks) : state.history;
-  const ink = css("--ink"), quiet = css("--ink-2"), line = css("--line");
+  const ink = css("--ink"), quiet = css("--ink-2"), line = css("--rule");
   const series = [
-    { name: "Mevduat", key: "deposit", color: css("--deposit") },
-    { name: "TCMB fonlaması", key: "funding", color: css("--funding") },
+    { name: "Mevduat", key: "deposit", color: css("--blue-pen") },
+    { name: "TCMB fonlaması", key: "funding", color: css("--red-pen") },
     { name: "Politika faizi", key: "policy", color: quiet, dashed: true },
   ];
   const last = rows.at(-1);
-  $("history-title").textContent = `${selectedBucket().label} mevduat ve fonlama maliyeti`;
   $("chart").setAttribute("aria-label",
     `Çizgi grafik, son hafta: mevduat ${percent(last.deposit)}, TCMB fonlaması ${percent(last.funding)}, ` +
     `politika faizi ${percent(last.policy)}.`);
@@ -158,24 +159,25 @@ function drawChart() {
   chart ??= echarts.init($("chart"), null, { renderer: "svg" });
   chart.setOption({
     animation: false,
-    textStyle: { fontFamily: "Archivo, system-ui, sans-serif", color: ink },
-    grid: { left: 36, right: 16, top: 40, bottom: 26 },
-    legend: { top: 0, left: 0, itemWidth: 18, itemHeight: 2, textStyle: { color: quiet, fontSize: 13 } },
+    textStyle: { fontFamily: "Barlow, Segoe UI, sans-serif", color: ink },
+    grid: { left: 40, right: 8, top: 40, bottom: 28 },
+    legend: { top: 0, left: 0, itemGap: 22, itemWidth: 22, itemHeight: 2, textStyle: { color: ink, fontSize: 14 } },
     xAxis: {
       type: "time",
-      axisLine: { lineStyle: { color: line } },
+      axisLine: { lineStyle: { color: ink } },
       axisTick: { show: false },
-      axisLabel: { color: quiet, hideOverlap: true, formatter: { year: "{yyyy}", month: "{MM}.{yyyy}" } },
+      axisLabel: { color: quiet, fontSize: 13, hideOverlap: true, formatter: { year: "{yyyy}", month: "{MM}.{yyyy}" } },
     },
     yAxis: {
       type: "value", scale: true,
-      axisLabel: { color: quiet, formatter: "%{value}" },
+      axisLabel: { color: quiet, fontSize: 13, formatter: "%{value}" },
       splitLine: { lineStyle: { color: line } },
     },
     tooltip: {
       trigger: "axis",
-      axisPointer: { type: "line", lineStyle: { color: quiet, width: 1, type: "solid" } },
-      backgroundColor: css("--surface"), borderColor: line, textStyle: { color: ink, fontSize: 13 },
+      axisPointer: { type: "line", lineStyle: { color: ink, width: 1, type: "solid" } },
+      backgroundColor: "#fff", borderColor: ink, borderRadius: 2, textStyle: { color: ink, fontSize: 14 },
+      extraCssText: "box-shadow:none",
       formatter: (points) => tooltip(rows[points[0].dataIndex], series),
     },
     series: series.map((s) => ({
@@ -194,63 +196,79 @@ function tooltip(row, series) {
   for (const s of series) {
     const entry = make("div");
     const key = make("span");
-    key.style.cssText = `display:inline-block;width:14px;height:2px;margin-right:8px;vertical-align:middle;background:${s.color}`;
+    key.style.cssText = `display:inline-block;width:14px;height:3px;margin-right:8px;vertical-align:middle;background:${s.color}`;
     entry.append(key, make("b", "", percent(row[s.key])), ` ${s.name}`);
     box.append(entry);
   }
-  box.append(make("div", "", `Fark ${signed(row.spread)} puan`));
+  box.append(make("div", "", isEven(row.spread)
+    ? "Mevduat ve fonlama aynı"
+    : `Mevduat ${num(Math.abs(row.spread))} puan ${side(row.spread)}`));
   return box;
+}
+
+// Calculator fields hold Turkish numbers: 1.000.000 and 37,75. A typed 37.75 works too.
+function readField(input) {
+  const text = input.value.trim();
+  const plain = input.dataset.digits && !text.includes(",") ? text : text.replace(/\./g, "").replace(",", ".");
+  const value = /^\d+(\.\d+)?$/.test(plain) ? Number(plain) : NaN;
+  const valid = value >= Number(input.dataset.min) && value <= Number(input.dataset.max) &&
+    (input.dataset.digits || Number.isInteger(value));
+  input.setAttribute("aria-invalid", !valid);
+  return valid ? value : null;
+}
+
+function writeField(input, value) {
+  input.value = input.dataset.digits ? decimals.format(value) : whole.format(value);
 }
 
 let scenarioRequest = 0;
 async function drawScenario() {
-  const days = Number($("days").value), rate = Number($("rate").value);
-  const funding = Number($("funding").value), amount = Number($("amount").value.replace(/\D/g, ""));
-  $("days-out").textContent = `${days} gün`;
-  $("rate-out").textContent = percent(rate);
-  $("funding-out").textContent = percent(funding);
-  $("amount").value = amount ? lira.format(amount) : "";
-  if (!amount) {
-    $("verdict").textContent = "Sıfırdan büyük bir tutar girin.";
+  const [days, rate, funding, amount] = ["days", "rate", "funding", "amount"].map((id) => readField($(id)));
+  // While typing, several requests can be open. Only the answer to the newest one is shown.
+  const request = ++scenarioRequest;
+  const missing = [
+    [days, "Vade 1 ile 365 gün arasında olmalı."],
+    [rate, "Müşteri faizi 0 ile 150 arasında olmalı."],
+    [funding, "Fonlama faizi 0 ile 150 arasında olmalı."],
+    [amount, "Tutar sıfırdan büyük bir tam sayı olmalı."],
+  ].find(([value]) => value === null);
+  if (missing) {
+    $("verdict").textContent = missing[1];
     $("result").replaceChildren();
     return;
   }
 
-  // Dragging a slider sends many requests. Only the answer to the newest one is shown.
-  const request = ++scenarioRequest;
-  const query = new URLSearchParams({ days, rate, amount, funding_rate: funding });
   let s;
   try {
-    s = await get("scenario?" + query);
+    s = await get("scenario?" + new URLSearchParams({ days, rate, amount, funding_rate: funding }));
   } catch (error) {
     if (request === scenarioRequest) $("verdict").textContent = `Hesaplanamadı: ${error.message}`;
     return;
   }
   if (request !== scenarioRequest) return;
 
-  $("verdict").className = "verdict " + sideClass(-s.margin);
-  $("verdict").textContent = Math.abs(s.margin) < 0.05
-    ? "Başabaş: TCMB’den borçlanmakla aynı maliyet."
-    : `TCMB’den borçlanmaktan ${num(Math.abs(s.margin))} puan ${side(-s.margin)}, ` +
-      `${days} günde ${lira.format(Math.abs(s.margin_lira))} TL ${s.margin > 0 ? "tasarruf" : "ek maliyet"}.`;
+  $("verdict").textContent = isEven(s.margin)
+    ? "Başabaş. TCMB’den borçlanmakla aynı maliyet."
+    : `TCMB’den borçlanmaktan ${num(Math.abs(s.margin))} puan ${side(-s.margin)}. ${days} günde ` +
+      `${whole.format(Math.abs(s.margin_lira))} TL ${s.margin > 0 ? "daha az" : "daha fazla"} maliyet.`;
   fillList($("result"), [
     ["Başabaş faiz", percent(s.break_even)],
-    ["Bu vadede sektör ortalaması", percent(s.market_rate)],
-    [`Gerçek maliyet (%${lira.format(s.reserve_ratio)} zorunlu karşılıkla)`, percent(s.usable_cost)],
-    ["Müşterinin stopaj sonrası faizi", percent(s.customer_net)],
-    ["Müşterinin beklenen reel getirisi", percent(s.customer_real)],
+    ["Sektörün bu vadede ödediği", percent(s.market_rate)],
+    [`Gerçek maliyet, %${whole.format(s.reserve_ratio)} karşılıkla`, percent(s.usable_cost)],
+    ["Müşteriye kalan, stopaj sonrası", percent(s.customer_net)],
+    ["Müşterinin reel getirisi (beklenen)", percent(s.customer_real)],
   ]);
 }
 
 async function select(seriesId) {
-  const changed = seriesId !== state.selected;
   state.selected = seriesId;
-  drawHeadline();
-  drawLadder();
-  if (changed) document.querySelector('.rung[aria-checked="true"]').focus();
+  const hadFocus = document.activeElement?.name === "term";
+  drawConclusion();
+  drawRates();
+  if (hadFocus) document.querySelector('input[name="term"]:checked').focus();
   const b = selectedBucket();
-  $("days").value = b.days;
-  $("rate").value = Math.round(b.simple * 4) / 4;
+  writeField($("days"), b.days);
+  writeField($("rate"), b.simple);
   drawScenario();
   const history = await get("history/" + seriesId);
   if (seriesId !== state.selected) return;
@@ -263,6 +281,34 @@ function showNotice(text) {
   $("notice").hidden = false;
 }
 
+function listen() {
+  $("scenario").addEventListener("input", drawScenario);
+  $("scenario").addEventListener("submit", (event) => event.preventDefault());
+  $("scenario").addEventListener("change", (event) => {
+    const value = readField(event.target);
+    if (value !== null) writeField(event.target, value);
+  });
+  // Arrow keys change a field by one step, as in a normal number box.
+  $("scenario").addEventListener("keydown", (event) => {
+    const direction = { ArrowUp: 1, ArrowDown: -1 }[event.key];
+    const value = direction && readField(event.target);
+    if (!direction || value === null) return;
+    event.preventDefault();
+    const { step, min, max } = event.target.dataset;
+    writeField(event.target, Math.min(Number(max), Math.max(Number(min), value + direction * Number(step))));
+    drawScenario();
+  });
+  const ranges = document.querySelectorAll(".ranges button");
+  for (const button of ranges) {
+    button.onclick = () => {
+      state.weeks = Number(button.dataset.weeks);
+      for (const other of ranges) other.setAttribute("aria-pressed", other === button);
+      drawChart();
+    };
+  }
+  addEventListener("resize", () => chart?.resize());
+}
+
 async function start() {
   try {
     state.snapshot = await get("snapshot");
@@ -272,38 +318,18 @@ async function start() {
   }
   const { week, rules_checked_on: checked } = state.snapshot;
   $("week").textContent = `${longDate(week.day)} haftası`;
-  $("rules").textContent = `Zorunlu karşılık ve stopaj kuralları ${longDate(checked)} tarihinde kontrol edildi.`;
+  $("rules").textContent = `Zorunlu karşılık ve stopaj oranları ${longDate(checked)} tarihinde kontrol edildi.`;
   const age = Math.floor((Date.now() - new Date(week.day)) / 86400000);
   if (age > 21) showNotice(`Veri ${age} gün önceye ait. Güncellemek için: python -m deposit_monitor update`);
 
-  $("main").hidden = false;
-  $("funding").value = Math.round(week.funding_cost * 4) / 4;
+  $("content").hidden = false;
+  writeField($("funding"), week.funding_cost);
+  writeField($("amount"), 1000000);
   drawMarket();
-  drawTable();
+  drawMore();
   drawSignals();
+  listen();
   await select(state.selected);
-
-  $("scenario").addEventListener("input", drawScenario);
-  $("scenario").addEventListener("submit", (event) => event.preventDefault());
-  // Arrow keys move between maturities, as in any group of radio buttons.
-  $("ladder").addEventListener("keydown", (event) => {
-    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const ids = state.snapshot.buckets.map((b) => b.series_id);
-    select(ids[(ids.indexOf(state.selected) + step + ids.length) % ids.length]);
-  });
-  for (const button of document.querySelectorAll(".ranges button")) {
-    button.onclick = () => {
-      state.weeks = Number(button.dataset.weeks);
-      for (const other of document.querySelectorAll(".ranges button")) {
-        other.setAttribute("aria-pressed", other === button);
-      }
-      drawChart();
-    };
-  }
-  addEventListener("resize", () => chart?.resize());
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawChart);
 }
 
 start();

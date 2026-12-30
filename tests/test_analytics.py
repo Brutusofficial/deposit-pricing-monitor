@@ -142,8 +142,7 @@ def test_trend_and_streak_for_one_maturity_are_one_sentence(db):
         set_value(db, "deposit_3m", LAST - timedelta(weeks=i), 50 - i)
     (signal,) = [s for s in current_signals(db) if s.series_id == "deposit_3m"]
     assert signal.text == (
-        "3 aya kadar vadede faiz 4 haftada 4,00 puan arttı (%46,00 → %50,00), "
-        "üst üste 5 haftadır artıyor."
+        "3 aya kadar vadede faiz 4 haftada 4,00 puan arttı, üst üste 5 haftadır artıyor."
     )
 
 

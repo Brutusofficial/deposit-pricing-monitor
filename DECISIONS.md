@@ -91,11 +91,19 @@ mantıklı olurdu.
 Sayfa sayı üretmez, API'den geleni gösterir. Senaryo kaydırıcıları da her seferinde API'ye sorar. Aynı
 formülü iki dilde yazmak, birinin sessizce yanlış kalması demektir.
 
-## 16. Ekranın ilk cümlesi sonucu söyler
+## 16. Ekran bir çalışma aracı gibi kurulur
 
-Karar verici önce "3 aya kadar mevduat, TCMB'den borçlanmaktan 1,36 puan ucuz" cümlesini görür.
-Altındaki grafik üç sayıyı tek eksende gösterir: yayımlanan faiz, gerçek maliyet, TCMB fonlaması.
-Ucuz ve pahalı ayrımı renge bırakılmaz, her zaman yazıyla da söylenir.
+İlk sürüm dört eşit kutu, büyük bir manşet ve kaydırıcılardan oluşuyordu, hazır şablona benziyordu.
+[impeccable](https://github.com/pbakaus/impeccable) kılavuzundaki "Operate" ilkelerine göre yeniden
+kuruldu:
+
+- **Tek tablo.** Sayılar ve karşılaştırma çizgisi aynı satırda. Önce grafik ve gizli tablo ayrıydı.
+- **Renk anlam taşır.** Mavi mevduat, kırmızı TCMB fonlaması, sarı yalnızca seçili vade. "Ucuz" ve
+  "pahalı" renkle değil yazıyla söylenir.
+- **Hesap makinesi kaydırıcı değil, sayı kutusu.** Fiyat veren kişi 37,75 yazmak ister. Ok tuşları
+  çeyrek puan artırır.
+- **Yalnızca açık tema.** Ekran gündüz, ofiste kullanılacak.
+- **Yazı tipi Barlow.** Dar, rakamları eşit genişlikte ve sıfırı çizgisiz.
 
 ## 17. API veritabanını salt okunur açar
 

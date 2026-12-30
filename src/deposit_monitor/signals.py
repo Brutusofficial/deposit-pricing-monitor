@@ -42,7 +42,7 @@ def current_signals(db: sqlite3.Connection) -> list[Signal]:
     history = weeks(db)
     if len(history) <= TREND_WEEKS:
         return []
-    now, before, last = history[-1], history[-1 - TREND_WEEKS], history[-2]
+    now, last = history[-1], history[-2]
     found: list[Signal] = []
 
     for bucket in BUCKETS:
@@ -53,8 +53,7 @@ def current_signals(db: sqlite3.Connection) -> list[Signal]:
         if abs(change) >= TREND_POINTS:
             parts.append(
                 f"{TREND_WEEKS} haftada {tr(abs(change))} puan "
-                f"{'arttı' if change > 0 else 'azaldı'} "
-                f"(%{tr(before[bucket.series_id])} → %{tr(values[-1])})"
+                f"{'arttı' if change > 0 else 'azaldı'}"
             )
         if abs(run) >= STREAK_WEEKS:
             parts.append(f"üst üste {abs(run)} haftadır {'artıyor' if run > 0 else 'azalıyor'}")
